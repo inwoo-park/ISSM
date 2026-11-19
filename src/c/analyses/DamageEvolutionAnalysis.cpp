@@ -409,7 +409,7 @@ void           DamageEvolutionAnalysis::CreateDamageFInputExp(Element* element){
 	}
 
 	/*Add input*/
-	element->AddInput(DamageFEnum,f,P1DGEnum);
+	element->AddInput(DamageFEnum,f,element->GetElementType());
 
 	/*Clean up and return*/
 	xDelete<IssmDouble>(f);
@@ -544,7 +544,7 @@ void           DamageEvolutionAnalysis::CreateDamageFInputPralong(Element* eleme
 		}
 	}
 	/*Add input*/
-	element->AddInput(DamageFEnum,f,P1DGEnum);
+	element->AddInput(DamageFEnum,f,element->GetElementType());
 
 	/*Clean up and return*/
 	xDelete<IssmDouble>(f);
@@ -700,7 +700,7 @@ void           DamageEvolutionAnalysis::CreateDamageFInputPralongOld(Element* el
 		}
 	}
 	/*Add input*/
-	element->AddInput(DamageFEnum,f,P1DGEnum);
+	element->AddInput(DamageFEnum,f,element->GetElementType());
 
 	/*Clean up and return*/
 	xDelete<IssmDouble>(f);
@@ -841,7 +841,7 @@ void           DamageEvolutionAnalysis::CreateDamageFInputLinear(Element* elemen
 		}
 	}
 	/*Add input*/
-	element->AddInput(DamageFEnum,f,P1DGEnum);
+	element->AddInput(DamageFEnum,f,element->GetElementType());
 
 	/*Clean up and return*/
 	xDelete<IssmDouble>(f);
@@ -1509,9 +1509,11 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 	if(!element->IsIceInElement()) return NULL;
 
 	/*Intermediaries */
-	IssmDouble Jdet;
-	IssmDouble vx,vy,vz,dvx[3],dvy[3],dvz[3];
-	IssmDouble dvxdx, dvydy, dvzdz;
+	IssmDouble  Jdet;
+	IssmDouble  vx,vy,vz;
+	IssmDouble  u,v,w, um,vm,wm;
+	IssmDouble  du[3],dv[3],dw[3],dum[3],dvm[3],dwm[3];
+	IssmDouble  dvxdx,dvydy,dvzdz;
 	IssmDouble* xyz_list = NULL;
 
 	/*Fetch number of nodes and dof for this finite element*/
@@ -1530,11 +1532,15 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 
 	/*Retrieve all inputs and parameters*/
 	element->GetVerticesCoordinates(&xyz_list);
-	Input* vxaverage_input=element->GetInput(VxEnum); _assert_(vxaverage_input);
-	Input* vyaverage_input=element->GetInput(VyEnum); _assert_(vyaverage_input);
-	Input* vzaverage_input=NULL;
+	Input* vx_input=element->GetInput(VxEnum); _assert_(vx_input);
+	Input* vy_input=element->GetInput(VyEnum); _assert_(vy_input);
+	Input* vz_input=NULL;
+	Input* vxm_input= element->GetInput(VxMeshEnum); _assert_(vxm_input);
+	Input* vym_input= element->GetInput(VyMeshEnum); _assert_(vym_input);
+	Input* vzm_input= NULL;
 	if(dim==3){
-		vzaverage_input=element->GetInput(VzEnum); _assert_(vzaverage_input);
+		vz_input=element->GetInput(VzEnum); _assert_(vz_input);
+		vzm_input=element->GetInput(VzMeshEnum); _assert_(vzm_input);
 	}
 
 	/* Start  looping on the number of gaussian points: */
@@ -1545,16 +1551,23 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 		element->NodalFunctions(basis,gauss);
 		element->NodalFunctionsDerivatives(dbasis,xyz_list,gauss);
 
-		vxaverage_input->GetInputValue(&vx,gauss);
-		vyaverage_input->GetInputValue(&vy,gauss);
-		vxaverage_input->GetInputDerivativeValue(&dvx[0],xyz_list,gauss);
-      vyaverage_input->GetInputDerivativeValue(&dvy[0],xyz_list,gauss);
-		dvxdx=dvx[0];
-		dvydy=dvy[1];
+		vx_input->GetInputValue(&u,gauss); vxm_input->GetInputValue(&um,gauss);
+		vy_input->GetInputValue(&v,gauss); vym_input->GetInputValue(&vm,gauss);
+		vx=u-um;
+		vy=v-vm;
+
+		vx_input->GetInputDerivativeValue(&du[0],xyz_list,gauss);
+		vy_input->GetInputDerivativeValue(&dv[0],xyz_list,gauss);
+		vxm_input->GetInputDerivativeValue(&dum[0],xyz_list,gauss);
+		vym_input->GetInputDerivativeValue(&dvm[0],xyz_list,gauss);
+		dvxdx=du[0]-dum[0];
+		dvydy=dv[1]-dvm[0];
 		if(dim==3){
-			vzaverage_input->GetInputValue(&vz,gauss);
-			vzaverage_input->GetInputDerivativeValue(&dvz[0],xyz_list,gauss);
-			dvzdz=dvz[2];
+			vz_input->GetInputValue(&w,gauss); vzm_input->GetInputValue(&wm,gauss);
+			vz_input->GetInputDerivativeValue(&dw[0],xyz_list,gauss);
+			vzm_input->GetInputDerivativeValue(&dwm[0],xyz_list,gauss);
+			vz=w-wm;
+			dvzdz=dw[2]-dwm[2];
 		}
 
 		IssmDouble factor = gauss->weight*Jdet;
