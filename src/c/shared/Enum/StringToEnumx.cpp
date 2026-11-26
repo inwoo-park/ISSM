@@ -268,6 +268,7 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"FrontalForcingsARMAmonthtrends")==0) return FrontalForcingsARMAmonthtrendsEnum;
 	      else if (strcmp(name,"FrontalForcingsARMApolyparams")==0) return FrontalForcingsARMApolyparamsEnum;
 	      else if (strcmp(name,"FrontalForcingsIsDischargeARMA")==0) return FrontalForcingsIsDischargeARMAEnum;
+	      else if (strcmp(name,"FrontalForcingsIsDischargeRunoff")==0) return FrontalForcingsIsDischargeRunoffEnum;
 	      else if (strcmp(name,"FrontalForcingsNumberofBasins")==0) return FrontalForcingsNumberofBasinsEnum;
 	      else if (strcmp(name,"FrontalForcingsNumberofBreaks")==0) return FrontalForcingsNumberofBreaksEnum;
 	      else if (strcmp(name,"FrontalForcingsNumberofMonthBreaks")==0) return FrontalForcingsNumberofMonthBreaksEnum;
@@ -381,11 +382,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"InversionDfminFrac")==0) return InversionDfminFracEnum;
 	      else if (strcmp(name,"InversionGatol")==0) return InversionGatolEnum;
 	      else if (strcmp(name,"InversionGradientScaling")==0) return InversionGradientScalingEnum;
-	      else if (strcmp(name,"InversionGrtol")==0) return InversionGrtolEnum;
          else stage=4;
    }
    if(stage==4){
-	      if (strcmp(name,"InversionGttol")==0) return InversionGttolEnum;
+	      if (strcmp(name,"InversionGrtol")==0) return InversionGrtolEnum;
+	      else if (strcmp(name,"InversionGttol")==0) return InversionGttolEnum;
 	      else if (strcmp(name,"InversionIncompleteAdjoint")==0) return InversionIncompleteAdjointEnum;
 	      else if (strcmp(name,"InversionIscontrol")==0) return InversionIscontrolEnum;
 	      else if (strcmp(name,"InversionH0C")==0) return InversionH0CEnum;
@@ -504,11 +505,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"QmuVariableDescriptors")==0) return QmuVariableDescriptorsEnum;
 	      else if (strcmp(name,"QmuVariablePartitions")==0) return QmuVariablePartitionsEnum;
 	      else if (strcmp(name,"QmuVariablePartitionsNpart")==0) return QmuVariablePartitionsNpartEnum;
-	      else if (strcmp(name,"QmuVariablePartitionsNt")==0) return QmuVariablePartitionsNtEnum;
          else stage=5;
    }
    if(stage==5){
-	      if (strcmp(name,"QmuResponsePartitions")==0) return QmuResponsePartitionsEnum;
+	      if (strcmp(name,"QmuVariablePartitionsNt")==0) return QmuVariablePartitionsNtEnum;
+	      else if (strcmp(name,"QmuResponsePartitions")==0) return QmuResponsePartitionsEnum;
 	      else if (strcmp(name,"QmuResponsePartitionsNpart")==0) return QmuResponsePartitionsNpartEnum;
 	      else if (strcmp(name,"QmuStatistics")==0) return QmuStatisticsEnum;
 	      else if (strcmp(name,"QmuNumstatistics")==0) return QmuNumstatisticsEnum;
@@ -627,11 +628,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"SmbAlbedoIce")==0) return SmbAlbedoIceEnum;
 	      else if (strcmp(name,"SmbAlbedoLand")==0) return SmbAlbedoLandEnum;
 	      else if (strcmp(name,"SmbAllSolidTemp")==0) return SmbAllSolidTempEnum;
-	      else if (strcmp(name,"SmbAllLiquidTemp")==0) return SmbAllLiquidTempEnum;
          else stage=6;
    }
    if(stage==6){
-	      if (strcmp(name,"SmbARMATimestep")==0) return SmbARMATimestepEnum;
+	      if (strcmp(name,"SmbAllLiquidTemp")==0) return SmbAllLiquidTempEnum;
+	      else if (strcmp(name,"SmbARMATimestep")==0) return SmbARMATimestepEnum;
 	      else if (strcmp(name,"SmbARMAarOrder")==0) return SmbARMAarOrderEnum;
 	      else if (strcmp(name,"SmbARMAarlagcoefs")==0) return SmbARMAarlagcoefsEnum;
 	      else if (strcmp(name,"SmbARMAdatebreaks")==0) return SmbARMAdatebreaksEnum;
@@ -750,11 +751,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"SmbVzParam")==0) return SmbVzParamEnum;
 	      else if (strcmp(name,"SmbWindspeedgrad")==0) return SmbWindspeedgradEnum;
 	      else if (strcmp(name,"SmbXMappedforcing")==0) return SmbXMappedforcingEnum;
-	      else if (strcmp(name,"SmbYMappedforcing")==0) return SmbYMappedforcingEnum;
          else stage=7;
    }
    if(stage==7){
-	      if (strcmp(name,"SmoothThicknessMultiplier")==0) return SmoothThicknessMultiplierEnum;
+	      if (strcmp(name,"SmbYMappedforcing")==0) return SmbYMappedforcingEnum;
+	      else if (strcmp(name,"SmoothThicknessMultiplier")==0) return SmoothThicknessMultiplierEnum;
 	      else if (strcmp(name,"SolutionType")==0) return SolutionTypeEnum;
 	      else if (strcmp(name,"SteadystateMaxiter")==0) return SteadystateMaxiterEnum;
 	      else if (strcmp(name,"SteadystateNumRequestedOutputs")==0) return SteadystateNumRequestedOutputsEnum;
@@ -873,11 +874,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"BasalforcingsFloatingiceMeltingRateObs")==0) return BasalforcingsFloatingiceMeltingRateObsEnum;
 	      else if (strcmp(name,"BasalforcingsGeothermalflux")==0) return BasalforcingsGeothermalfluxEnum;
 	      else if (strcmp(name,"BasalforcingsGroundediceMeltingRate")==0) return BasalforcingsGroundediceMeltingRateEnum;
-	      else if (strcmp(name,"BasalforcingsGroundediceMeltingRateObs")==0) return BasalforcingsGroundediceMeltingRateObsEnum;
          else stage=8;
    }
    if(stage==8){
-	      if (strcmp(name,"BasalforcingsLinearBasinId")==0) return BasalforcingsLinearBasinIdEnum;
+	      if (strcmp(name,"BasalforcingsGroundediceMeltingRateObs")==0) return BasalforcingsGroundediceMeltingRateObsEnum;
+	      else if (strcmp(name,"BasalforcingsLinearBasinId")==0) return BasalforcingsLinearBasinIdEnum;
 	      else if (strcmp(name,"BasalforcingsPerturbationMeltingRate")==0) return BasalforcingsPerturbationMeltingRateEnum;
 	      else if (strcmp(name,"BasalforcingsSpatialDeepwaterElevation")==0) return BasalforcingsSpatialDeepwaterElevationEnum;
 	      else if (strcmp(name,"BasalforcingsSpatialDeepwaterMeltingRate")==0) return BasalforcingsSpatialDeepwaterMeltingRateEnum;
@@ -996,11 +997,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"EsaNmotion")==0) return EsaNmotionEnum;
 	      else if (strcmp(name,"EsaRotationrate")==0) return EsaRotationrateEnum;
 	      else if (strcmp(name,"EsaStrainratexx")==0) return EsaStrainratexxEnum;
-	      else if (strcmp(name,"EsaStrainratexy")==0) return EsaStrainratexyEnum;
          else stage=9;
    }
    if(stage==9){
-	      if (strcmp(name,"EsaStrainrateyy")==0) return EsaStrainrateyyEnum;
+	      if (strcmp(name,"EsaStrainratexy")==0) return EsaStrainratexyEnum;
+	      else if (strcmp(name,"EsaStrainrateyy")==0) return EsaStrainrateyyEnum;
 	      else if (strcmp(name,"EsaUmotion")==0) return EsaUmotionEnum;
 	      else if (strcmp(name,"EsaXmotion")==0) return EsaXmotionEnum;
 	      else if (strcmp(name,"EsaYmotion")==0) return EsaYmotionEnum;
@@ -1119,11 +1120,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"LevelsetObservation")==0) return LevelsetObservationEnum;
 	      else if (strcmp(name,"LoadingforceX")==0) return LoadingforceXEnum;
 	      else if (strcmp(name,"LoadingforceY")==0) return LoadingforceYEnum;
-	      else if (strcmp(name,"LoadingforceZ")==0) return LoadingforceZEnum;
          else stage=10;
    }
    if(stage==10){
-	      if (strcmp(name,"MaskOceanLevelset")==0) return MaskOceanLevelsetEnum;
+	      if (strcmp(name,"LoadingforceZ")==0) return LoadingforceZEnum;
+	      else if (strcmp(name,"MaskOceanLevelset")==0) return MaskOceanLevelsetEnum;
 	      else if (strcmp(name,"MaskIceLevelset")==0) return MaskIceLevelsetEnum;
 	      else if (strcmp(name,"MaskIceRefLevelset")==0) return MaskIceRefLevelsetEnum;
 	      else if (strcmp(name,"MasstransportSpcthickness")==0) return MasstransportSpcthicknessEnum;
@@ -1242,11 +1243,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"SealevelchangeViscousU")==0) return SealevelchangeViscousUEnum;
 	      else if (strcmp(name,"SealevelchangeViscousN")==0) return SealevelchangeViscousNEnum;
 	      else if (strcmp(name,"SealevelchangeViscousE")==0) return SealevelchangeViscousEEnum;
-	      else if (strcmp(name,"CouplingTransferCount")==0) return CouplingTransferCountEnum;
          else stage=11;
    }
    if(stage==11){
-	      if (strcmp(name,"SedimentHead")==0) return SedimentHeadEnum;
+	      if (strcmp(name,"CouplingTransferCount")==0) return CouplingTransferCountEnum;
+	      else if (strcmp(name,"SedimentHead")==0) return SedimentHeadEnum;
 	      else if (strcmp(name,"SedimentHeadOld")==0) return SedimentHeadOldEnum;
 	      else if (strcmp(name,"SedimentHeadSubstep")==0) return SedimentHeadSubstepEnum;
 	      else if (strcmp(name,"SedimentHeadTransient")==0) return SedimentHeadTransientEnum;
@@ -1365,11 +1366,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"SmbNetLW")==0) return SmbNetLWEnum;
 	      else if (strcmp(name,"SmbNetSW")==0) return SmbNetSWEnum;
 	      else if (strcmp(name,"SmbPAir")==0) return SmbPAirEnum;
-	      else if (strcmp(name,"SmbP")==0) return SmbPEnum;
          else stage=12;
    }
    if(stage==12){
-	      if (strcmp(name,"SmbPddfacIce")==0) return SmbPddfacIceEnum;
+	      if (strcmp(name,"SmbP")==0) return SmbPEnum;
+	      else if (strcmp(name,"SmbPddfacIce")==0) return SmbPddfacIceEnum;
 	      else if (strcmp(name,"SmbPddfacSnow")==0) return SmbPddfacSnowEnum;
 	      else if (strcmp(name,"SmbPrecipitation")==0) return SmbPrecipitationEnum;
 	      else if (strcmp(name,"SmbPrecipitationSubstep")==0) return SmbPrecipitationSubstepEnum;
@@ -1488,11 +1489,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"TemperatureObs")==0) return TemperatureObsEnum;
 	      else if (strcmp(name,"TemperaturePDD")==0) return TemperaturePDDEnum;
 	      else if (strcmp(name,"TemperaturePicard")==0) return TemperaturePicardEnum;
-	      else if (strcmp(name,"TemperatureSEMIC")==0) return TemperatureSEMICEnum;
          else stage=13;
    }
    if(stage==13){
-	      if (strcmp(name,"ThermalforcingARMANoise")==0) return ThermalforcingARMANoiseEnum;
+	      if (strcmp(name,"TemperatureSEMIC")==0) return TemperatureSEMICEnum;
+	      else if (strcmp(name,"ThermalforcingARMANoise")==0) return ThermalforcingARMANoiseEnum;
 	      else if (strcmp(name,"ThermalForcing")==0) return ThermalForcingEnum;
 	      else if (strcmp(name,"ThermalforcingValuesAutoregression")==0) return ThermalforcingValuesAutoregressionEnum;
 	      else if (strcmp(name,"ThermalforcingValuesMovingaverage")==0) return ThermalforcingValuesMovingaverageEnum;
@@ -1611,11 +1612,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition66")==0) return Outputdefinition66Enum;
 	      else if (strcmp(name,"Outputdefinition67")==0) return Outputdefinition67Enum;
 	      else if (strcmp(name,"Outputdefinition68")==0) return Outputdefinition68Enum;
-	      else if (strcmp(name,"Outputdefinition69")==0) return Outputdefinition69Enum;
          else stage=14;
    }
    if(stage==14){
-	      if (strcmp(name,"Outputdefinition6")==0) return Outputdefinition6Enum;
+	      if (strcmp(name,"Outputdefinition69")==0) return Outputdefinition69Enum;
+	      else if (strcmp(name,"Outputdefinition6")==0) return Outputdefinition6Enum;
 	      else if (strcmp(name,"Outputdefinition70")==0) return Outputdefinition70Enum;
 	      else if (strcmp(name,"Outputdefinition71")==0) return Outputdefinition71Enum;
 	      else if (strcmp(name,"Outputdefinition72")==0) return Outputdefinition72Enum;
@@ -1734,11 +1735,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition184")==0) return Outputdefinition184Enum;
 	      else if (strcmp(name,"Outputdefinition185")==0) return Outputdefinition185Enum;
 	      else if (strcmp(name,"Outputdefinition186")==0) return Outputdefinition186Enum;
-	      else if (strcmp(name,"Outputdefinition187")==0) return Outputdefinition187Enum;
          else stage=15;
    }
    if(stage==15){
-	      if (strcmp(name,"Outputdefinition188")==0) return Outputdefinition188Enum;
+	      if (strcmp(name,"Outputdefinition187")==0) return Outputdefinition187Enum;
+	      else if (strcmp(name,"Outputdefinition188")==0) return Outputdefinition188Enum;
 	      else if (strcmp(name,"Outputdefinition189")==0) return Outputdefinition189Enum;
 	      else if (strcmp(name,"Outputdefinition108")==0) return Outputdefinition108Enum;
 	      else if (strcmp(name,"Outputdefinition190")==0) return Outputdefinition190Enum;
@@ -1857,11 +1858,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition310")==0) return Outputdefinition310Enum;
 	      else if (strcmp(name,"Outputdefinition311")==0) return Outputdefinition311Enum;
 	      else if (strcmp(name,"Outputdefinition312")==0) return Outputdefinition312Enum;
-	      else if (strcmp(name,"Outputdefinition313")==0) return Outputdefinition313Enum;
          else stage=16;
    }
    if(stage==16){
-	      if (strcmp(name,"Outputdefinition314")==0) return Outputdefinition314Enum;
+	      if (strcmp(name,"Outputdefinition313")==0) return Outputdefinition313Enum;
+	      else if (strcmp(name,"Outputdefinition314")==0) return Outputdefinition314Enum;
 	      else if (strcmp(name,"Outputdefinition315")==0) return Outputdefinition315Enum;
 	      else if (strcmp(name,"Outputdefinition316")==0) return Outputdefinition316Enum;
 	      else if (strcmp(name,"Outputdefinition317")==0) return Outputdefinition317Enum;
@@ -1980,11 +1981,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition402")==0) return Outputdefinition402Enum;
 	      else if (strcmp(name,"Outputdefinition430")==0) return Outputdefinition430Enum;
 	      else if (strcmp(name,"Outputdefinition431")==0) return Outputdefinition431Enum;
-	      else if (strcmp(name,"Outputdefinition432")==0) return Outputdefinition432Enum;
          else stage=17;
    }
    if(stage==17){
-	      if (strcmp(name,"Outputdefinition433")==0) return Outputdefinition433Enum;
+	      if (strcmp(name,"Outputdefinition432")==0) return Outputdefinition432Enum;
+	      else if (strcmp(name,"Outputdefinition433")==0) return Outputdefinition433Enum;
 	      else if (strcmp(name,"Outputdefinition434")==0) return Outputdefinition434Enum;
 	      else if (strcmp(name,"Outputdefinition435")==0) return Outputdefinition435Enum;
 	      else if (strcmp(name,"Outputdefinition436")==0) return Outputdefinition436Enum;
@@ -2103,11 +2104,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition548")==0) return Outputdefinition548Enum;
 	      else if (strcmp(name,"Outputdefinition549")==0) return Outputdefinition549Enum;
 	      else if (strcmp(name,"Outputdefinition504")==0) return Outputdefinition504Enum;
-	      else if (strcmp(name,"Outputdefinition550")==0) return Outputdefinition550Enum;
          else stage=18;
    }
    if(stage==18){
-	      if (strcmp(name,"Outputdefinition551")==0) return Outputdefinition551Enum;
+	      if (strcmp(name,"Outputdefinition550")==0) return Outputdefinition550Enum;
+	      else if (strcmp(name,"Outputdefinition551")==0) return Outputdefinition551Enum;
 	      else if (strcmp(name,"Outputdefinition552")==0) return Outputdefinition552Enum;
 	      else if (strcmp(name,"Outputdefinition553")==0) return Outputdefinition553Enum;
 	      else if (strcmp(name,"Outputdefinition554")==0) return Outputdefinition554Enum;
@@ -2226,11 +2227,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition666")==0) return Outputdefinition666Enum;
 	      else if (strcmp(name,"Outputdefinition667")==0) return Outputdefinition667Enum;
 	      else if (strcmp(name,"Outputdefinition668")==0) return Outputdefinition668Enum;
-	      else if (strcmp(name,"Outputdefinition669")==0) return Outputdefinition669Enum;
          else stage=19;
    }
    if(stage==19){
-	      if (strcmp(name,"Outputdefinition606")==0) return Outputdefinition606Enum;
+	      if (strcmp(name,"Outputdefinition669")==0) return Outputdefinition669Enum;
+	      else if (strcmp(name,"Outputdefinition606")==0) return Outputdefinition606Enum;
 	      else if (strcmp(name,"Outputdefinition670")==0) return Outputdefinition670Enum;
 	      else if (strcmp(name,"Outputdefinition671")==0) return Outputdefinition671Enum;
 	      else if (strcmp(name,"Outputdefinition672")==0) return Outputdefinition672Enum;
@@ -2349,11 +2350,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition784")==0) return Outputdefinition784Enum;
 	      else if (strcmp(name,"Outputdefinition785")==0) return Outputdefinition785Enum;
 	      else if (strcmp(name,"Outputdefinition786")==0) return Outputdefinition786Enum;
-	      else if (strcmp(name,"Outputdefinition787")==0) return Outputdefinition787Enum;
          else stage=20;
    }
    if(stage==20){
-	      if (strcmp(name,"Outputdefinition788")==0) return Outputdefinition788Enum;
+	      if (strcmp(name,"Outputdefinition787")==0) return Outputdefinition787Enum;
+	      else if (strcmp(name,"Outputdefinition788")==0) return Outputdefinition788Enum;
 	      else if (strcmp(name,"Outputdefinition789")==0) return Outputdefinition789Enum;
 	      else if (strcmp(name,"Outputdefinition708")==0) return Outputdefinition708Enum;
 	      else if (strcmp(name,"Outputdefinition790")==0) return Outputdefinition790Enum;
@@ -2472,11 +2473,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition910")==0) return Outputdefinition910Enum;
 	      else if (strcmp(name,"Outputdefinition911")==0) return Outputdefinition911Enum;
 	      else if (strcmp(name,"Outputdefinition912")==0) return Outputdefinition912Enum;
-	      else if (strcmp(name,"Outputdefinition913")==0) return Outputdefinition913Enum;
          else stage=21;
    }
    if(stage==21){
-	      if (strcmp(name,"Outputdefinition914")==0) return Outputdefinition914Enum;
+	      if (strcmp(name,"Outputdefinition913")==0) return Outputdefinition913Enum;
+	      else if (strcmp(name,"Outputdefinition914")==0) return Outputdefinition914Enum;
 	      else if (strcmp(name,"Outputdefinition915")==0) return Outputdefinition915Enum;
 	      else if (strcmp(name,"Outputdefinition916")==0) return Outputdefinition916Enum;
 	      else if (strcmp(name,"Outputdefinition917")==0) return Outputdefinition917Enum;
@@ -2595,11 +2596,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1002")==0) return Outputdefinition1002Enum;
 	      else if (strcmp(name,"Outputdefinition1030")==0) return Outputdefinition1030Enum;
 	      else if (strcmp(name,"Outputdefinition1031")==0) return Outputdefinition1031Enum;
-	      else if (strcmp(name,"Outputdefinition1032")==0) return Outputdefinition1032Enum;
          else stage=22;
    }
    if(stage==22){
-	      if (strcmp(name,"Outputdefinition1033")==0) return Outputdefinition1033Enum;
+	      if (strcmp(name,"Outputdefinition1032")==0) return Outputdefinition1032Enum;
+	      else if (strcmp(name,"Outputdefinition1033")==0) return Outputdefinition1033Enum;
 	      else if (strcmp(name,"Outputdefinition1034")==0) return Outputdefinition1034Enum;
 	      else if (strcmp(name,"Outputdefinition1035")==0) return Outputdefinition1035Enum;
 	      else if (strcmp(name,"Outputdefinition1036")==0) return Outputdefinition1036Enum;
@@ -2718,11 +2719,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1148")==0) return Outputdefinition1148Enum;
 	      else if (strcmp(name,"Outputdefinition1149")==0) return Outputdefinition1149Enum;
 	      else if (strcmp(name,"Outputdefinition1104")==0) return Outputdefinition1104Enum;
-	      else if (strcmp(name,"Outputdefinition1150")==0) return Outputdefinition1150Enum;
          else stage=23;
    }
    if(stage==23){
-	      if (strcmp(name,"Outputdefinition1151")==0) return Outputdefinition1151Enum;
+	      if (strcmp(name,"Outputdefinition1150")==0) return Outputdefinition1150Enum;
+	      else if (strcmp(name,"Outputdefinition1151")==0) return Outputdefinition1151Enum;
 	      else if (strcmp(name,"Outputdefinition1152")==0) return Outputdefinition1152Enum;
 	      else if (strcmp(name,"Outputdefinition1153")==0) return Outputdefinition1153Enum;
 	      else if (strcmp(name,"Outputdefinition1154")==0) return Outputdefinition1154Enum;
@@ -2841,11 +2842,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1266")==0) return Outputdefinition1266Enum;
 	      else if (strcmp(name,"Outputdefinition1267")==0) return Outputdefinition1267Enum;
 	      else if (strcmp(name,"Outputdefinition1268")==0) return Outputdefinition1268Enum;
-	      else if (strcmp(name,"Outputdefinition1269")==0) return Outputdefinition1269Enum;
          else stage=24;
    }
    if(stage==24){
-	      if (strcmp(name,"Outputdefinition1206")==0) return Outputdefinition1206Enum;
+	      if (strcmp(name,"Outputdefinition1269")==0) return Outputdefinition1269Enum;
+	      else if (strcmp(name,"Outputdefinition1206")==0) return Outputdefinition1206Enum;
 	      else if (strcmp(name,"Outputdefinition1270")==0) return Outputdefinition1270Enum;
 	      else if (strcmp(name,"Outputdefinition1271")==0) return Outputdefinition1271Enum;
 	      else if (strcmp(name,"Outputdefinition1272")==0) return Outputdefinition1272Enum;
@@ -2964,11 +2965,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1384")==0) return Outputdefinition1384Enum;
 	      else if (strcmp(name,"Outputdefinition1385")==0) return Outputdefinition1385Enum;
 	      else if (strcmp(name,"Outputdefinition1386")==0) return Outputdefinition1386Enum;
-	      else if (strcmp(name,"Outputdefinition1387")==0) return Outputdefinition1387Enum;
          else stage=25;
    }
    if(stage==25){
-	      if (strcmp(name,"Outputdefinition1388")==0) return Outputdefinition1388Enum;
+	      if (strcmp(name,"Outputdefinition1387")==0) return Outputdefinition1387Enum;
+	      else if (strcmp(name,"Outputdefinition1388")==0) return Outputdefinition1388Enum;
 	      else if (strcmp(name,"Outputdefinition1389")==0) return Outputdefinition1389Enum;
 	      else if (strcmp(name,"Outputdefinition1308")==0) return Outputdefinition1308Enum;
 	      else if (strcmp(name,"Outputdefinition1390")==0) return Outputdefinition1390Enum;
@@ -3087,11 +3088,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1510")==0) return Outputdefinition1510Enum;
 	      else if (strcmp(name,"Outputdefinition1511")==0) return Outputdefinition1511Enum;
 	      else if (strcmp(name,"Outputdefinition1512")==0) return Outputdefinition1512Enum;
-	      else if (strcmp(name,"Outputdefinition1513")==0) return Outputdefinition1513Enum;
          else stage=26;
    }
    if(stage==26){
-	      if (strcmp(name,"Outputdefinition1514")==0) return Outputdefinition1514Enum;
+	      if (strcmp(name,"Outputdefinition1513")==0) return Outputdefinition1513Enum;
+	      else if (strcmp(name,"Outputdefinition1514")==0) return Outputdefinition1514Enum;
 	      else if (strcmp(name,"Outputdefinition1515")==0) return Outputdefinition1515Enum;
 	      else if (strcmp(name,"Outputdefinition1516")==0) return Outputdefinition1516Enum;
 	      else if (strcmp(name,"Outputdefinition1517")==0) return Outputdefinition1517Enum;
@@ -3210,11 +3211,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1602")==0) return Outputdefinition1602Enum;
 	      else if (strcmp(name,"Outputdefinition1630")==0) return Outputdefinition1630Enum;
 	      else if (strcmp(name,"Outputdefinition1631")==0) return Outputdefinition1631Enum;
-	      else if (strcmp(name,"Outputdefinition1632")==0) return Outputdefinition1632Enum;
          else stage=27;
    }
    if(stage==27){
-	      if (strcmp(name,"Outputdefinition1633")==0) return Outputdefinition1633Enum;
+	      if (strcmp(name,"Outputdefinition1632")==0) return Outputdefinition1632Enum;
+	      else if (strcmp(name,"Outputdefinition1633")==0) return Outputdefinition1633Enum;
 	      else if (strcmp(name,"Outputdefinition1634")==0) return Outputdefinition1634Enum;
 	      else if (strcmp(name,"Outputdefinition1635")==0) return Outputdefinition1635Enum;
 	      else if (strcmp(name,"Outputdefinition1636")==0) return Outputdefinition1636Enum;
@@ -3333,11 +3334,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1748")==0) return Outputdefinition1748Enum;
 	      else if (strcmp(name,"Outputdefinition1749")==0) return Outputdefinition1749Enum;
 	      else if (strcmp(name,"Outputdefinition1704")==0) return Outputdefinition1704Enum;
-	      else if (strcmp(name,"Outputdefinition1750")==0) return Outputdefinition1750Enum;
          else stage=28;
    }
    if(stage==28){
-	      if (strcmp(name,"Outputdefinition1751")==0) return Outputdefinition1751Enum;
+	      if (strcmp(name,"Outputdefinition1750")==0) return Outputdefinition1750Enum;
+	      else if (strcmp(name,"Outputdefinition1751")==0) return Outputdefinition1751Enum;
 	      else if (strcmp(name,"Outputdefinition1752")==0) return Outputdefinition1752Enum;
 	      else if (strcmp(name,"Outputdefinition1753")==0) return Outputdefinition1753Enum;
 	      else if (strcmp(name,"Outputdefinition1754")==0) return Outputdefinition1754Enum;
@@ -3456,11 +3457,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1866")==0) return Outputdefinition1866Enum;
 	      else if (strcmp(name,"Outputdefinition1867")==0) return Outputdefinition1867Enum;
 	      else if (strcmp(name,"Outputdefinition1868")==0) return Outputdefinition1868Enum;
-	      else if (strcmp(name,"Outputdefinition1869")==0) return Outputdefinition1869Enum;
          else stage=29;
    }
    if(stage==29){
-	      if (strcmp(name,"Outputdefinition1806")==0) return Outputdefinition1806Enum;
+	      if (strcmp(name,"Outputdefinition1869")==0) return Outputdefinition1869Enum;
+	      else if (strcmp(name,"Outputdefinition1806")==0) return Outputdefinition1806Enum;
 	      else if (strcmp(name,"Outputdefinition1870")==0) return Outputdefinition1870Enum;
 	      else if (strcmp(name,"Outputdefinition1871")==0) return Outputdefinition1871Enum;
 	      else if (strcmp(name,"Outputdefinition1872")==0) return Outputdefinition1872Enum;
@@ -3579,11 +3580,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"Outputdefinition1984")==0) return Outputdefinition1984Enum;
 	      else if (strcmp(name,"Outputdefinition1985")==0) return Outputdefinition1985Enum;
 	      else if (strcmp(name,"Outputdefinition1986")==0) return Outputdefinition1986Enum;
-	      else if (strcmp(name,"Outputdefinition1987")==0) return Outputdefinition1987Enum;
          else stage=30;
    }
    if(stage==30){
-	      if (strcmp(name,"Outputdefinition1988")==0) return Outputdefinition1988Enum;
+	      if (strcmp(name,"Outputdefinition1987")==0) return Outputdefinition1987Enum;
+	      else if (strcmp(name,"Outputdefinition1988")==0) return Outputdefinition1988Enum;
 	      else if (strcmp(name,"Outputdefinition1989")==0) return Outputdefinition1989Enum;
 	      else if (strcmp(name,"Outputdefinition1908")==0) return Outputdefinition1908Enum;
 	      else if (strcmp(name,"Outputdefinition1990")==0) return Outputdefinition1990Enum;
@@ -3702,11 +3703,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"ElementHook")==0) return ElementHookEnum;
 	      else if (strcmp(name,"ElementSId")==0) return ElementSIdEnum;
 	      else if (strcmp(name,"EmulatorParam")==0) return EmulatorParamEnum;
-	      else if (strcmp(name,"EnthalpyAnalysis")==0) return EnthalpyAnalysisEnum;
          else stage=31;
    }
    if(stage==31){
-	      if (strcmp(name,"EsaAnalysis")==0) return EsaAnalysisEnum;
+	      if (strcmp(name,"EnthalpyAnalysis")==0) return EnthalpyAnalysisEnum;
+	      else if (strcmp(name,"EsaAnalysis")==0) return EsaAnalysisEnum;
 	      else if (strcmp(name,"EsaSolution")==0) return EsaSolutionEnum;
 	      else if (strcmp(name,"EsaTransitions")==0) return EsaTransitionsEnum;
 	      else if (strcmp(name,"ExternalResult")==0) return ExternalResultEnum;
@@ -3825,11 +3826,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"LovePMTF1t")==0) return LovePMTF1tEnum;
 	      else if (strcmp(name,"LovePMTF2t")==0) return LovePMTF2tEnum;
 	      else if (strcmp(name,"LoveYi")==0) return LoveYiEnum;
-	      else if (strcmp(name,"LoveRhs")==0) return LoveRhsEnum;
          else stage=32;
    }
    if(stage==32){
-	      if (strcmp(name,"LoveSolution")==0) return LoveSolutionEnum;
+	      if (strcmp(name,"LoveRhs")==0) return LoveRhsEnum;
+	      else if (strcmp(name,"LoveSolution")==0) return LoveSolutionEnum;
 	      else if (strcmp(name,"MINI")==0) return MINIEnum;
 	      else if (strcmp(name,"MINIcondensed")==0) return MINIcondensedEnum;
 	      else if (strcmp(name,"MantlePlumeGeothermalFlux")==0) return MantlePlumeGeothermalFluxEnum;
@@ -3948,11 +3949,11 @@ int  StringToEnumx(const char* name,bool notfounderror){
 	      else if (strcmp(name,"SealevelAbsolute")==0) return SealevelAbsoluteEnum;
 	      else if (strcmp(name,"SealevelEmotion")==0) return SealevelEmotionEnum;
 	      else if (strcmp(name,"SealevelchangePolarMotionX")==0) return SealevelchangePolarMotionXEnum;
-	      else if (strcmp(name,"SealevelchangePolarMotionY")==0) return SealevelchangePolarMotionYEnum;
          else stage=33;
    }
    if(stage==33){
-	      if (strcmp(name,"SealevelchangePolarMotionZ")==0) return SealevelchangePolarMotionZEnum;
+	      if (strcmp(name,"SealevelchangePolarMotionY")==0) return SealevelchangePolarMotionYEnum;
+	      else if (strcmp(name,"SealevelchangePolarMotionZ")==0) return SealevelchangePolarMotionZEnum;
 	      else if (strcmp(name,"SealevelchangePolarMotion")==0) return SealevelchangePolarMotionEnum;
 	      else if (strcmp(name,"SealevelNmotion")==0) return SealevelNmotionEnum;
 	      else if (strcmp(name,"SealevelUmotion")==0) return SealevelUmotionEnum;
