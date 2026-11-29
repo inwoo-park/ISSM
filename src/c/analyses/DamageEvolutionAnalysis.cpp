@@ -50,7 +50,7 @@ void DamageEvolutionAnalysis::CreateLoads(Loads* loads, IoModel* iomodel){/*{{{*
 			/*Free data: */
 			iomodel->DeleteData(1,"md.damage.D");
 		}/*}}}*/
-		else if(iomodel->domaintype=Domain3DEnum){/*{{{*/
+		else if(iomodel->domaintype==Domain3DEnum){/*{{{*/
 			/*Now, only for Penta element*/
 			_assert_(iomodel->meshelementtype==PentaEnum);
 
