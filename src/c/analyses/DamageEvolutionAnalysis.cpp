@@ -1604,7 +1604,7 @@ void           DamageEvolutionAnalysis::GetSolutionFromInputs(Vector<IssmDouble>
 
 	int domaintype;
 	element->FindParam(&domaintype,DomainTypeEnum);
-	if(domaintype==Domain2DverticalEnum || domaintype==Domain2DverticalEnum){
+	if(domaintype==Domain2DhorizontalEnum || domaintype==Domain2DverticalEnum){
 		element->GetSolutionFromInputsOneDof(solution,DamageDbarEnum);
 	}else if(domaintype==Domain3DEnum){
 		element->GetSolutionFromInputsOneDof(solution,DamageDEnum);
@@ -1723,7 +1723,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 		vxm_input->GetInputDerivativeValue(&dum[0],xyz_list,gauss);
 		vym_input->GetInputDerivativeValue(&dvm[0],xyz_list,gauss);
 		dvxdx=du[0]-dum[0];
-		dvydy=dv[1]-dvm[0];
+		dvydy=dv[1]-dvm[1];
 		if(dim==3){
 			vz_input->GetInputValue(&w,gauss); vzm_input->GetInputValue(&wm,gauss);
 			vz_input->GetInputDerivativeValue(&dw[0],xyz_list,gauss);
