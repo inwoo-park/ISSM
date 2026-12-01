@@ -18,6 +18,9 @@ void DamageEvolutionAnalysis::CreateConstraints(Constraints* constraints,IoModel
 	iomodel->FindConstant(&stabilization,"md.damage.stabilization");
 	iomodel->FindConstant(&finiteelement,"md.damage.elementinterp");
 
+	/*Do not add constraints in DG,  they are weakly imposed*/
+	IoModelToConstraintsx(constraints,iomodel,"md.damage.spcdamage",DamageEvolutionAnalysisEnum,finiteelement);
+
 	/*FCT, constraints are imposed using penalties*/
 	if(stabilization==3){
 		constraints->ActivatePenaltyMethod(DamageEvolutionAnalysisEnum);
@@ -103,9 +106,8 @@ int  DamageEvolutionAnalysis::DofsPerNode(int** doflist,int domaintype,int appro
 void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,IoModel* iomodel,int analysis_counter,int analysis_type){/*{{{*/
 
 	int finiteelement,stabilization;
-	bool   ismovingfront;
 
-	iomodel->FindConstant(&ismovingfront,"md.transient.ismovingfront");
+	/*Fetch data needed: */
 	iomodel->FindConstant(&stabilization,"md.damage.stabilization");
 
 	/*Finite element type*/
@@ -115,7 +117,7 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 	}
 
 	/*Update elements: */
-	iomodel->FetchData(1,"md.flowequation.element_equation");
+	//iomodel->FetchData(1,"md.flowequation.element_equation");
 	int counter=0;
 	for(int i=0;i<iomodel->numberofelements;i++){
 		if(iomodel->my_elements[i]){
@@ -123,19 +125,16 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 			element->Update(inputs,i,iomodel,analysis_counter,analysis_type,finiteelement);
 
 			/*Need to know the type of approximation for this element*/
-			if(iomodel->Data("md.flowequation.element_equation")){
-				inputs->SetInput(ApproximationEnum,counter,IoCodeToEnumElementEquation(reCast<int>(iomodel->Data("md.flowequation.element_equation")[i])));
-			}
+			//if(iomodel->Data("md.flowequation.element_equation")){
+			//	inputs->SetInput(ApproximationEnum,counter,IoCodeToEnumElementEquation(reCast<int>(iomodel->Data("md.flowequation.element_equation")[i])));
+			//}
 			counter++;
 		}
 	}
-	iomodel->DeleteData(1,"md.flowequation.element_equation");
+	//iomodel->DeleteData(1,"md.flowequation.element_equation");
 
    /*First, reset all F to 0 */
-	for(Object* & object : elements->objects){
-		Element*       element = xDynamicCast<Element*>(object);
-		element->SetElementInput(inputs,DamageFEnum,0.);
-	}
+	InputUpdateFromConstantx(inputs,elements,0.,DamageFEnum);
 
 	/*What input do I need to run my damage evolution model?*/
 	iomodel->FetchDataToInput(inputs,elements,"md.initialization.vx",VxEnum);
@@ -159,7 +158,7 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 	iomodel->FetchDataToInput(inputs,elements,"md.initialization.sealevel",SealevelEnum,0.0);
 
 	if(stabilization==3){
-		iomodel->FetchDataToInput(inputs,elements,"md.damage.spcdamage",DamageSpcdamageEnum,0.0); //for FCT, we need the spc in the element (penlaties)
+		iomodel->FetchDataToInput(inputs,elements,"md.damage.spcdamage",DamageSpcdamageEnum); //for FCT, we need the spc in the element (penlaties)
 	}
 
 }/*}}}*/
@@ -861,7 +860,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 	/*Intermediaries*/
 	int         domaintype,dim;
 	int         stabilization;
-	bool        shock_capture;
+	int         shock_capture;
 	IssmDouble  Jdet,dt,D_scalar,h,hx,hy,hz,factor;
 	IssmDouble  tau,tau_h,tau_v; /* stabilization parameter in horiziontal and vertical directions. */
 	IssmDouble  xi;
@@ -896,8 +895,16 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 	element->FindParam(&stabilization,DamageStabilizationEnum);
 	element->FindParam(&max_damage,DamageMaxDamageEnum);
 	element->FindParam(&shock_capture,DamageShockCaptureEnum);
-	Input* damage_input     = element->GetInput(DamageDEnum); _assert_(damage_input);
-	Input* damage_old_input = element->GetInput(DamageDOldEnum); _assert_(damage_old_input);
+	Input* damage_input     =NULL;
+	Input* damage_old_input =NULL;
+	if(domaintype==Domain3DEnum){
+		damage_input    =element->GetInput(DamageDEnum); _assert_(damage_input);
+		damage_old_input=element->GetInput(DamageDOldEnum); _assert_(damage_old_input);
+	}else if((domaintype==Domain2DhorizontalEnum) || (domaintype==Domain2DverticalEnum)){
+		damage_input    =element->GetInput(DamageDbarEnum); _assert_(damage_input);
+		damage_old_input=element->GetInput(DamageDbarOldEnum); _assert_(damage_old_input);
+	}else _error_("Not implemented yet");
+
 	Input* damagef_input = element->GetInput(DamageFEnum); _assert_(damagef_input);
 	Input* vx_input = element->GetInput(VxEnum); _assert_(vx_input);
 	Input* vy_input = element->GetInput(VyEnum); _assert_(vy_input);
@@ -966,8 +973,10 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 			if(dim==2){
 				vx_input->GetInputAverage(&vx);
 				vy_input->GetInputAverage(&vy);
-				D[0*dim+0]=h/2.0*fabs(vx);
-				D[1*dim+1]=h/2.0*fabs(vy);
+				vel=sqrt(vx*vx+vy*vy)+1.e-8;
+				tau=h/(2.*vel);
+				D[0*dim+0]=tau*fabs(vx*vx); D[0*dim+1]=0.0;
+				D[1*dim+0]=0.0;             D[1*dim+1]=tau*fabs(vy*vy);
 			}
 			else if(dim==3){
 				vx_input->GetInputAverage(&u); vxm_input->GetInputAverage(&um); vx=u-um;
@@ -1025,7 +1034,37 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 		/*SUPG: */
 		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* {{{ */
 			if(dim==2){
-				_error_("not supported yet");
+				switch(stabilization){
+					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+						element->ElementSizes(&hx,&hy,&hz);
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						/* Anisotropic SUPG as like implemnted in Thermal/Enthalpy formulation */
+						IssmDouble hk;
+						/* compute tau for horizontal direction */
+						hk=sqrt(hx*hx + hy*hy);
+						tau = hk/(2.0*vel);
+						break;
+					} /*}}}*/
+					case 5:{ /*Isostroic: nodal based {{{*/
+						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
+						/* Only select advection-term */
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						IssmDouble temp=0.0;
+						for(int i=0;i<numnodes;i++){
+							temp+=fabs(vx*dbasis[0*numnodes+i] + vy*dbasis[1*numnodes+i]);
+						}
+						//xi=1.0;
+						//h=2*vel/(temp+1e-14);
+						//tau=h*xi/(2.*vel);
+						tau = 1/(temp+1e-14);
+						break;
+					} /*}}}*/
+				default: /*{{{*/
+					_error_("not supported for 2d horiziontal model");
+					/*}}}*/
+				}
 			}
 			else if (dim==3){
 				switch(stabilization){
@@ -1143,10 +1182,53 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 		} /*}}}*/
 		/*SUPG: */
 		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /*{{{*/
-			if(dim==2){
-				_error_("not implemented yet");
-			}
-			else if(dim==3){
+			if(dim==2){ /*{{{*/
+				/* Mass matrix: - part 2*/
+				factor = gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*basis[j]*(tau*vx*dbasis[0*numnodes+i]+tau*vy*dbasis[1*numnodes+i]);
+					}
+				}
+				/*Mass matrix - part 3*/
+				factor = gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*basis[j]*(tau*basis[i]*dvxdx+tau*basis[i]*dvydy);
+					}
+				}
+
+				/* Advection matrix: - part 2, A*/
+				factor = dt*gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*(vx*dbasis[0*numnodes+j]+vy*dbasis[1*numnodes+j])*(tau*vx*dbasis[0*numnodes+i]+tau*vy*dbasis[1*numnodes+i]);
+					}
+				}
+				/*Advection matrix - part 3, A*/
+				factor = dt*gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*(vx*dbasis[0*numnodes+j]+vy*dbasis[1*numnodes+j])*(tau*basis[i]*dvxdx+tau*basis[i]*dvydy);
+					}
+				}
+
+				/*Advection matrix - part 2, B*/
+				factor = dt*gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*(basis[j]*dvxdx+basis[j]*dvydy)*(tau*vx*dbasis[0*numnodes+i]+tau*vy*dbasis[1*numnodes+i]);
+					}
+				}
+				/*Advection matrix - part 3, B*/
+				factor = dt*gauss->weight*Jdet;
+				for(int i=0;i<numnodes;i++){
+					for(int j=0;j<numnodes;j++){
+						Ke->values[i*numnodes+j]+=factor*(basis[j]*dvxdx+basis[j]*dvydy)*(tau*basis[i]*dvxdx+tau*basis[i]*dvydy);
+					}
+				}
+			} /*}}}*/
+			else if(dim==3){/*{{{*/
 				/* Mass matrix: - part 2*/
 				factor = gauss->weight*Jdet;
 				for(int i=0;i<numnodes;i++){
@@ -1193,7 +1275,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 				}
 
 				/*Add YZ-beta: capturing shock*/
-				if (shock_capture){ /*{{{*/
+				if (shock_capture == 1){ /*{{{*/
 					IssmDouble tau_shock = 0.0;
 					IssmDouble D_ref; /* D in [0, 1] */
 					D_ref=max_damage;
@@ -1216,6 +1298,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 					damagef_input->GetInputValue(&damagef,gauss);
 					dDdt = (D1 - D0) / dt;
 
+					/* residual term for shock capturing */
 					residual = dDdt + vx*dDdx + vy*dDdy + vz*dDdz + D1*(dvxdx + dvydy + dvzdz) - damagef;
 
 					/*
@@ -1237,8 +1320,8 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						}
 					}	
 				}/*}}}*/
-			}
-		} /* }}} */
+			}/*}}}*/
+		} /*}}}*/
 	}
 
 	/*Clean up and return*/
@@ -1328,8 +1411,83 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 
 		if ((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* SUPG {{{*/
 			if (dim==2){
-				_error_("not supported yet");
-				h = element->CharacteristicLength();
+				/* Get velocity */
+				vx_input->GetInputValue(&u,gauss); vxm_input->GetInputValue(&um,gauss); vx=u-um;
+				vy_input->GetInputValue(&v,gauss); vym_input->GetInputValue(&vm,gauss); vy=v-vm;
+
+				/* Get derivative */
+				element->NodalFunctionsDerivatives(dbasis,xyz_list,gauss);
+				vx_input->GetInputDerivativeValue(&du[0],xyz_list,gauss); vxm_input->GetInputDerivativeValue(&dum[0],xyz_list,gauss);
+				vy_input->GetInputDerivativeValue(&dv[0],xyz_list,gauss); vym_input->GetInputDerivativeValue(&dvm[0],xyz_list,gauss);
+				dvxdx=du[0]-dum[0];
+				dvydy=dv[1]-dvm[1];
+
+				switch(stabilization){
+					case 10:{ /*Isotropic: use min edge{{{*/
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						h=element->MinEdgeLength(xyz_list);
+						xi=1.0;
+						tau=h*xi/(2.*vel);
+						break;
+					} /*}}}*/
+					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+						element->ElementSizes(&hx,&hy,&hz);
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						/* Anisotropic SUPG as like implemnted in Thermal/Enthalpy formulation */
+						IssmDouble hk;
+						/* compute tau for horizontal direction */
+						hk=sqrt(hx*hx + hy*hy);
+						tau = hk/(2.0*vel);
+						break;
+					} /*}}}*/
+					case 5:{ /*Isostroic: nodal based {{{*/
+						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
+						/* Only select advection-term */
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						IssmDouble temp=0.0;
+						for(int i=0;i<numnodes;i++){
+							temp+=fabs(vx*dbasis[0*numnodes+i] + vy*dbasis[1*numnodes+i]);
+						}
+						tau = 1/(temp+1e-14);
+						break;
+					} /*}}}*/
+					case 6:{ /*Isotropic: nodal based + time dependent {{{*/
+						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						IssmDouble tau1=dt/2;
+						IssmDouble tau2=0.0;
+
+						IssmDouble temp=0.0;
+						for(int i=0;i<numnodes;i++){
+							temp+=fabs(vx*dbasis[0*numnodes+i] + vy*dbasis[1*numnodes+i]);
+						}
+						//h = 2*vel/(temp+1e-14);
+						//tau2=h/(2.0*vel);
+						
+						tau2 = 1/(temp+1e-14);
+
+						tau=1/sqrt(1/(tau1*tau1) + 1/(tau2*tau2));
+
+						break;
+					} /*}}}*/
+					default: /* {{{ */
+						_error_("error: not suported");
+						/* }}} */
+				}
+
+				/*Force vector - part 2*/
+				factor = Jdet*gauss->weight*(damage+dt*f);
+				for(int i=0;i<numnodes;i++){
+					pe->values[i]+=factor*(tau*vx*dbasis[0*numnodes+i]+tau*vy*dbasis[1*numnodes+i]);
+				}
+				/*Force vector - part 3*/
+				for(int i=0;i<numnodes;i++){
+					pe->values[i]+=factor*(tau*basis[i]*dvxdx+tau*basis[i]*dvydy);
+				}
 			}
 			else if(dim==3){
 				/* Get velocity */
@@ -1485,6 +1643,7 @@ void           DamageEvolutionAnalysis::InputUpdateFromSolution(IssmDouble* solu
 	}
 
 	/*Get all inputs and parameters*/
+	if(VerboseMProcessor() && element->Sid()==0) _printf0_("   Assign approximation to DamageDEnum.");
 	int domaintype;
 	element->FindParam(&domaintype,DomainTypeEnum);
 	if(domaintype==Domain2DhorizontalEnum || domaintype==Domain2DverticalEnum){
@@ -1493,6 +1652,7 @@ void           DamageEvolutionAnalysis::InputUpdateFromSolution(IssmDouble* solu
 	else{
 		element->AddInput(DamageDEnum,newdamage,element->GetElementType());
 	}
+	if(VerboseMProcessor() && element->Sid()==0) _printf0_("   Assign approximation to DamageDEnum: Done");
 
 	/*Free resources:*/
 	xDelete<IssmDouble>(newdamage);
@@ -1517,12 +1677,14 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 	IssmDouble* xyz_list = NULL;
 
 	/*Fetch number of nodes and dof for this finite element*/
-	int domaintype;
+	int domaintype,dim;
 	int numnodes = element->GetNumberOfNodes();
-	int dim      = 2;
 	element->FindParam(&domaintype,DomainTypeEnum);
-	if(domaintype==Domain3DEnum){
-		dim=3;
+	switch(domaintype){
+		case Domain2DverticalEnum:   dim = 2; break;
+		case Domain2DhorizontalEnum: dim = 2; break;
+		case Domain3DEnum:           dim = 3; break;
+		default: _error_("mesh "<<EnumToStringx(domaintype)<<" not supported yet");
 	}
 
 	/*Initialize Element vector and other vectors*/
@@ -1544,7 +1706,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateFctKMatrix(Element* element){/*{{{
 	}
 
 	/* Start  looping on the number of gaussian points: */
-	Gauss* gauss=element->NewGauss(2);
+	Gauss* gauss=element->NewGauss(4);
 	while(gauss->next()){
 
 		element->JacobianDeterminant(&Jdet,xyz_list,gauss);
@@ -1613,7 +1775,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateMassMatrix(Element* element){/*{{{
 	element->GetVerticesCoordinates(&xyz_list);
 
 	/* Start  looping on the number of gaussian points: */
-	Gauss* gauss=element->NewGauss(2);
+	Gauss* gauss=element->NewGauss(4);
 	while(gauss->next()){
 		element->JacobianDeterminant(&Jdet,xyz_list,gauss);
 		element->NodalFunctions(basis,gauss);
@@ -1634,16 +1796,17 @@ ElementVector* DamageEvolutionAnalysis::CreateFctPVector(Element* element){/*{{{
 	if(!element->IsIceInElement()) return NULL;
 
 	/*Intermediaries*/
-	int			domaintype,dim;
-	IssmDouble  Jdet,f;
+	int			domaintype;
+	IssmDouble  Jdet,factor,f;
 	IssmDouble* xyz_list = NULL;
 
 	/*Get element*/
 	element->FindParam(&domaintype,DomainTypeEnum);
 	switch(domaintype){
-		case Domain2DverticalEnum:   dim = 2; break;
-		case Domain2DhorizontalEnum: dim = 2; break;
-		case Domain3DEnum:           dim = 3; break;
+		case Domain2DverticalEnum:   break;
+		case Domain2DhorizontalEnum: break;
+		case Domain3DEnum:           break;
+		default: _error_("mesh "<<EnumToStringx(domaintype)<<" not supported yet");
 	}
 
 	/*Fetch number of nodes and dof for this finite element*/
@@ -1658,7 +1821,7 @@ ElementVector* DamageEvolutionAnalysis::CreateFctPVector(Element* element){/*{{{
 	Input* damagef_input = element->GetInput(DamageFEnum); _assert_(damagef_input);
 
 	/* Start  looping on the number of gaussian points: */
-	Gauss* gauss=element->NewGauss(2);
+	Gauss* gauss=element->NewGauss(4);
 	while(gauss->next()){
 
 		element->JacobianDeterminant(&Jdet,xyz_list,gauss);
@@ -1666,7 +1829,7 @@ ElementVector* DamageEvolutionAnalysis::CreateFctPVector(Element* element){/*{{{
 
 		damagef_input->GetInputValue(&f,gauss);
 
-		IssmDouble factor = Jdet*gauss->weight*f;
+		factor = Jdet*gauss->weight*f;
 		for(int i=0;i<numnodes;i++){
 			pe->values[i]+=factor*basis[i];
 		}

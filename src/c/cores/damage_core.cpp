@@ -38,9 +38,13 @@ void damage_core(FemModel* femmodel){
 		int damagelaw;
 		femmodel->parameters->FindParam(&damagelaw,DamageLawEnum);
 
-		/* Duplicate: */
-		if(domaintype==Domain3DEnum) InputDuplicatex(femmodel,DamageDEnum,DamageDOldEnum);
-		else InputDuplicatex(femmodel,DamageDbarEnum,DamageDbarOldEnum);
+		/* Duplicate: store previous time step*/
+		if(domaintype==Domain3DEnum){
+			InputDuplicatex(femmodel,DamageDEnum,DamageDOldEnum);
+		}
+		else{
+			InputDuplicatex(femmodel,DamageDbarEnum,DamageDbarOldEnum);
+		}
 
 		if(damagelaw!=0 && damagelaw!=10){
 			if(VerboseSolution()) _printf0_("   update effective stress\n");
@@ -58,8 +62,10 @@ void damage_core(FemModel* femmodel){
 		if(stabilization==3){ /* FCT */
 			solutionsequence_fct(femmodel);
 		}
-		else{ /* Continuous Galerkin */
+		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* CG: SUPG*/
 			solutionsequence_damage_nonlinear(femmodel);
+		}else{ /* default settings: */
+			solutionsequence_linear(femmodel);
 		}
 		delete analysis;
 

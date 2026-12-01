@@ -71,7 +71,7 @@ class damage(object):
             s += "{}\n".format(fielddisplay(self, "max_damage", "maximum possible damage (0 <=max_damage < 1)"))
             s += "{}\n".format(fielddisplay(self, "critical_damage",'critical damage. When D > D_crit is satisfied, D reaches maximum damage. (default: 1-1e-6; Duddu et al., 2013)'))
             s += "{}\n".format(fielddisplay(self, "stabilization", "0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 3: flux corrected transport, 4: SUPG1, 5: SUPG2"))
-            s += "{}\n".format(fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: on (default: 1)'))
+            s += "{}\n".format(fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: YZbeta (default: 0)'))
             s += "{}\n".format(fielddisplay(self, "maxiter", "maximum number of non linear iterations"))
             s += "{}\n".format(fielddisplay(self, "elementinterp", "interpolation scheme for finite elements [''P1'', ''P2'']"))
             s += "{}\n".format(fielddisplay(self, "stress_threshold", "stress threshold for damage initiation (Pa)"))
@@ -144,8 +144,8 @@ class damage(object):
         self.critical_damage = 1-1e-6 # If damage value > damage_critical, make D value as Dmax.
 
         #Type of stabilization used
-        self.stabilization = 1
-        self.shock_capture= 1
+        self.stabilization = 1 # 1: artificial diffusion
+        self.shock_capture = 0 # capturing shock in SUPG
 
         #Maximum number of iterations
         self.maxiter = 100
@@ -220,7 +220,7 @@ class damage(object):
             md = checkfield(md, 'fieldname', 'damage.critical_damage', '<', 1, '>=', 0)
 
             md = checkfield(md, 'fieldname', 'damage.stabilization', 'numel', [1], 'values', [0, 1, 2, 3, 4, 5, 6, 10])
-            md = checkfield(md, 'fieldname', 'damage.shock_capture', 'numel', [1], 'values', [0, 1])
+            md = checkfield(md, 'fieldname', 'damage.shock_capture', 'numel', [1], 'values', [0, 1, 2])
 
             md = checkfield(md, 'fieldname', 'damage.maxiter', '>=', 0)
             md = checkfield(md, 'fieldname', 'damage.restol', 'size', [1], '>', 0)
@@ -265,7 +265,7 @@ class damage(object):
             WriteData(fid, prefix, 'object', self, 'fieldname', 'critical_damage', 'format', 'Double')
 
             WriteData(fid, prefix, 'object', self, 'fieldname', 'stabilization', 'format', 'Integer')
-            WriteData(fid, prefix, 'object', self, 'fieldname', 'shock_capture', 'format', 'Boolean')
+            WriteData(fid, prefix, 'object', self, 'fieldname', 'shock_capture', 'format', 'Integer')
 
             WriteData(fid, prefix, 'object', self, 'fieldname', 'maxiter', 'format', 'Integer')
             WriteData(fid, prefix, 'object', self, 'fieldname', 'reltol', 'format', 'Double')

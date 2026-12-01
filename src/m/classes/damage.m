@@ -76,7 +76,7 @@ classdef damage
 		
 			%Type of stabilization used
 			self.stabilization=1; % 1: artificial diffusion
-			self.shock_capture=1; % capturing shock in SUPG
+			self.shock_capture=0; % capturing shock in SUPG
 			
 			%Maximum number of iterations
 			self.maxiter=100;
@@ -144,7 +144,7 @@ classdef damage
 				md = checkfield(md,'fieldname','damage.critical_damage','<',1,'>=',0);
 
 				md = checkfield(md,'fieldname','damage.stabilization','numel',[1],'values',[0 1 2 3 4 5 6 10]);
-				md = checkfield(md,'fieldname','damage.shock_capture','numel',[1],'values',[0, 1]);
+				md = checkfield(md,'fieldname','damage.shock_capture','numel',[1],'values',[0, 1, 2]);
 
 				md = checkfield(md,'fieldname','damage.maxiter','>=',0);
 				md = checkfield(md,'fieldname','damage.restol','size',[1],'>',0);
@@ -197,7 +197,7 @@ classdef damage
 				fielddisplay(self,'critical_damage','critical damage. When D > D_crit is satisfied, D reaches maximum damage. (default: 1-1e-6; Duddu et al., 2013)');
 				
 				fielddisplay(self,'stabilization','0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 3: flux corrected transport, 4: SUPG1, 5: SUPG2');
-				fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: on (default: 1)')
+				fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: YZbeta (default: 0)')
 				fielddisplay(self,'maxiter','maximum number of non linear iterations');
 				fielddisplay(self,'restol','mechanical equiv_stress residual convergence criterion (default: 0.001)');
 				fielddisplay(self,'reltol','damage relative convergence criterion, NaN: not applied (default: NaN)');
@@ -272,7 +272,7 @@ classdef damage
 				WriteData(fid,prefix,'object',self,'fieldname','critical_damage','format','Double');
 
 				WriteData(fid,prefix,'object',self,'fieldname','stabilization','format','Integer');
-				WriteData(fid,prefix,'object',self,'fieldname','shock_capture','format','Boolean');
+				WriteData(fid,prefix,'object',self,'fieldname','shock_capture','format','Integer');
 
 				WriteData(fid,prefix,'object',self,'fieldname','maxiter','format','Integer');
 				WriteData(fid,prefix,'object',self,'fieldname','reltol','format','Double');
