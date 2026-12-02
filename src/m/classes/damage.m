@@ -226,7 +226,7 @@ classdef damage
 					fielddisplay(self,'c2','damage parameter 2');
 					fielddisplay(self,'c3','damage parameter 3');
 					fielddisplay(self,'isdamage_exponent','damage exponent parameter (k_sigma). 0: constant, 1: Pralong (2005), 2: (deprecated) Duddu et al. (2012), 3: Duddu et al. (2020)');
-				elseif slef.law == 5
+				elseif self.law == 5
 					fielddisplay(self,'c1','damage parameter 1 ( F = c1 * max( stress_equiv - stress_threshold, 0)');
 				end
 				fielddisplay(self,'healing','damage healing parameter');
