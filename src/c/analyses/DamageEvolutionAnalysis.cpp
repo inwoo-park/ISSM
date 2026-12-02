@@ -239,7 +239,7 @@ void DamageEvolutionAnalysis::UpdateParameters(Parameters* parameters,IoModel* i
 void           DamageEvolutionAnalysis::Core(FemModel* femmodel){/*{{{*/
 	_error_("not implemented");
 }/*}}}*/
-void           DamageEvolutionAnalysis::CreateDamageFInputZeros(Element* element){/*{{{*/
+void           DamageEvolutionAnalysis::CreateDamageFInput(Element* element){/*{{{*/
 
 	/*Fetch number of vertices and allocate output*/
 	int numnodes = element->GetNumberOfNodes();
@@ -2593,7 +2593,7 @@ void DamageEvolutionAnalysis::ComputeDamageFInput(FemModel* femmodel){/* {{{ */
 
 		switch(damagelaw){
 			case 0:
-				this->CreateDamageFInputZeros(element);
+				this->CreateDamageFInput(element);
 				break;
 			case 1:
 				this->CreateDamageFInputPralong(element);
@@ -2609,7 +2609,7 @@ void DamageEvolutionAnalysis::ComputeDamageFInput(FemModel* femmodel){/* {{{ */
 				break;
 			case 10:
 				/* NOTE: Only for debugging */
-				this->CreateDamageFInputZeros(element);
+				this->CreateDamageFInput(element);
 				break;
 			default:
 				_error_("not implemented yet");

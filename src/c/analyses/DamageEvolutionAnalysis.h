@@ -21,7 +21,7 @@ class DamageEvolutionAnalysis: public Analysis{
 
 		/*Finite element Analysis*/
 		void           Core(FemModel* femmodel);
-		void           CreateDamageFInputZeros(Element* element);
+		void           CreateDamageFInput(Element* element);
 		void           CreateDamageFInputPralong(Element* element);
 		void           CreateDamageFInputArctan(Element* element);
 		void           CreateDamageFInputExp(Element* element);
