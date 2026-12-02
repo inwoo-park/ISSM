@@ -34,12 +34,15 @@ void damage_core(FemModel* femmodel){
 
 	/*Using default damage model*/
 	if (damage_model==DamageEvolutionEnum){
+		/*activate configuration*/
+		femmodel->SetCurrentConfiguration(DamageEvolutionAnalysisEnum);
+
 		DamageEvolutionAnalysis* analysis = new DamageEvolutionAnalysis();
 		int damagelaw;
 		femmodel->parameters->FindParam(&damagelaw,DamageLawEnum);
 
-		/* Duplicate: store previous time step*/
-		if(domaintype==Domain3DEnum){
+		/*Set fields as old*/
+		if(domaintype==Domain3DEnum || domaintype==Domain2DverticalEnum){
 			InputDuplicatex(femmodel,DamageDEnum,DamageDOldEnum);
 		}
 		else{
@@ -55,16 +58,17 @@ void damage_core(FemModel* femmodel){
 
 		if(VerboseSolution()) _printf0_("   computing damage\n");
 		Damagex(femmodel); /* optionally calculate damage analytically first */
-		femmodel->SetCurrentConfiguration(DamageEvolutionAnalysisEnum);
 
 		if(VerboseSolution()) _printf0_("   update damage input F\n");
 		analysis->ComputeDamageFInput(femmodel);
+
+		/*Solve for damage transport*/
 		if(stabilization==3){ /* FCT */
 			solutionsequence_fct(femmodel);
 		}
 		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* CG: SUPG*/
 			solutionsequence_damage_nonlinear(femmodel);
-		}else{ /* default settings: */
+		}else{ /* default settings: Artificial diffusion, streamline upwinding*/
 			solutionsequence_linear(femmodel);
 		}
 		delete analysis;
@@ -74,7 +78,7 @@ void damage_core(FemModel* femmodel){
 			InputDuplicatex(femmodel,DamageDbarEnum,DamageDEnum);	
 		}
 		else if((domaintype==Domain3DEnum) | (domaintype==Domain2DverticalEnum)){
-			/* Depth average for DamageDbar in 3D domain */
+			/* Depth average for DamageDbar in 3D and 2D vertical domain */
 			femmodel->parameters->SetParam(DamageDEnum,InputToDepthaverageInEnum);
 			femmodel->parameters->SetParam(DamageDbarEnum,InputToDepthaverageOutEnum);
 			depthaverage_core(femmodel);
