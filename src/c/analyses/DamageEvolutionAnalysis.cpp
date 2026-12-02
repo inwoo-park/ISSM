@@ -976,12 +976,21 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 		/*Artificial diffusion: */
 		if(stabilization==1){ /*{{{*/
 			if(dim==2){
-				vx_input->GetInputAverage(&vx);
-				vy_input->GetInputAverage(&vy);
+				vx_input->GetInputAverage(&u); vxm_input->GetInputAverage(&um); vx=u-um;
+				vy_input->GetInputAverage(&v); vym_input->GetInputAverage(&vm); vy=v-vm;
 				vel=sqrt(vx*vx+vy*vy)+1.e-8;
-				tau=h/(2.*vel);
+				tau=h/(2*vel);
 				D[0*dim+0]=tau*fabs(vx*vx); D[0*dim+1]=0.0;
 				D[1*dim+0]=0.0;             D[1*dim+1]=tau*fabs(vy*vy);
+				
+				/* Anisotropic Artificial Diffusion */
+				//D[0*dim+0]=tau*fabs(vx*vx); D[0*dim+1]=tau*fabs(vx*vy);
+				//D[1*dim+0]=tau*fabs(vy*vx); D[1*dim+1]=tau*fabs(vy*vy);
+				
+				/* Isotropic Artificial Diffusion */
+				//tau = h*vel/2;
+				//D[0*dim+0]=tau*1.0; D[0*dim+1]=tau*0.0;
+				//D[1*dim+0]=tau*0.0; D[1*dim+1]=tau*1.0;
 			}
 			else if(dim==3){
 				vx_input->GetInputAverage(&u); vxm_input->GetInputAverage(&um); vx=u-um;
@@ -991,8 +1000,9 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 
 				vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 				h=sqrt( pow(hx*vx/vel,2) + pow(hy*vy/vel,2) + pow(hz*vz/vel,2));
-				tau=h/(2.*vel);
+				tau=h/(2*vel);
 
+				/* Isotropic Artificial Diffusion */
 				D[0*dim+0]=tau*fabs(vx*vx);  D[0*dim+1]=0;               D[0*dim+2]=0;
 				D[1*dim+0]=0.0;              D[1*dim+1]=tau*fabs(vy*vy); D[1*dim+2]=0;
 				D[2*dim+0]=0.0;              D[2*dim+1]=0;               D[2*dim+2]=tau*fabs(vz*vz);
