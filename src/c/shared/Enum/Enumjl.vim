@@ -922,6 +922,7 @@ syn keyword juliaConstC DamageEffectiveStressPrincipalValue3Enum
 syn keyword juliaConstC DamageEffectiveDeviatoricStressPrincipalValue1Enum
 syn keyword juliaConstC DamageEffectiveDeviatoricStressPrincipalValue2Enum
 syn keyword juliaConstC DamageEffectiveDeviatoricStressPrincipalValue3Enum
+syn keyword juliaConstC DamageResidualEnum
 syn keyword juliaConstC DebrisThicknessEnum
 syn keyword juliaConstC DegreeOfChannelizationEnum
 syn keyword juliaConstC DepthBelowSurfaceEnum

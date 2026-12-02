@@ -51,5 +51,8 @@ class DamageEvolutionAnalysis: public Analysis{
 		void           ComputeStressEquivalent(FemModel* femmodel);
 		void           ComputeStressEquivalent(Element* element);
 		void           ComputeDamageFInput(FemModel* femmodel);
+
+		void				ComputeSUPGResidual(FemModel* femmodel);
+		void				ComputeSUPGResidual(Element* element);
 };
 #endif

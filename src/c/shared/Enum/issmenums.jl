@@ -918,6 +918,7 @@
 	DamageEffectiveDeviatoricStressPrincipalValue1Enum
 	DamageEffectiveDeviatoricStressPrincipalValue2Enum
 	DamageEffectiveDeviatoricStressPrincipalValue3Enum
+	DamageResidualEnum
 	DebrisThicknessEnum
 	DegreeOfChannelizationEnum
 	DepthBelowSurfaceEnum
@@ -4855,6 +4856,7 @@ function EnumToString(enum::IssmEnum)
 	if(enum==DamageEffectiveDeviatoricStressPrincipalValue1Enum) return "DamageEffectiveDeviatoricStressPrincipalValue1" end
 	if(enum==DamageEffectiveDeviatoricStressPrincipalValue2Enum) return "DamageEffectiveDeviatoricStressPrincipalValue2" end
 	if(enum==DamageEffectiveDeviatoricStressPrincipalValue3Enum) return "DamageEffectiveDeviatoricStressPrincipalValue3" end
+	if(enum==DamageResidualEnum) return "DamageResidual" end
 	if(enum==DebrisThicknessEnum) return "DebrisThickness" end
 	if(enum==DegreeOfChannelizationEnum) return "DegreeOfChannelization" end
 	if(enum==DepthBelowSurfaceEnum) return "DepthBelowSurface" end
@@ -8792,6 +8794,7 @@ function StringToEnum(name::String)
 	if(name=="DamageEffectiveDeviatoricStressPrincipalValue1") return DamageEffectiveDeviatoricStressPrincipalValue1Enum  end
 	if(name=="DamageEffectiveDeviatoricStressPrincipalValue2") return DamageEffectiveDeviatoricStressPrincipalValue2Enum  end
 	if(name=="DamageEffectiveDeviatoricStressPrincipalValue3") return DamageEffectiveDeviatoricStressPrincipalValue3Enum  end
+	if(name=="DamageResidual") return DamageResidualEnum  end
 	if(name=="DebrisThickness") return DebrisThicknessEnum  end
 	if(name=="DegreeOfChannelization") return DegreeOfChannelizationEnum  end
 	if(name=="DepthBelowSurface") return DepthBelowSurfaceEnum  end

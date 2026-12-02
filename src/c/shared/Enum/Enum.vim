@@ -929,6 +929,7 @@ syn keyword cConstant DamageEffectiveStressPrincipalValue3Enum
 syn keyword cConstant DamageEffectiveDeviatoricStressPrincipalValue1Enum
 syn keyword cConstant DamageEffectiveDeviatoricStressPrincipalValue2Enum
 syn keyword cConstant DamageEffectiveDeviatoricStressPrincipalValue3Enum
+syn keyword cConstant DamageResidualEnum
 syn keyword cConstant DebrisThicknessEnum
 syn keyword cConstant DegreeOfChannelizationEnum
 syn keyword cConstant DepthBelowSurfaceEnum

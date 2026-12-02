@@ -931,6 +931,7 @@ const char* EnumToStringx(int en){
 		case DamageEffectiveDeviatoricStressPrincipalValue1Enum : return "DamageEffectiveDeviatoricStressPrincipalValue1";
 		case DamageEffectiveDeviatoricStressPrincipalValue2Enum : return "DamageEffectiveDeviatoricStressPrincipalValue2";
 		case DamageEffectiveDeviatoricStressPrincipalValue3Enum : return "DamageEffectiveDeviatoricStressPrincipalValue3";
+		case DamageResidualEnum : return "DamageResidual";
 		case DebrisThicknessEnum : return "DebrisThickness";
 		case DegreeOfChannelizationEnum : return "DegreeOfChannelization";
 		case DepthBelowSurfaceEnum : return "DepthBelowSurface";

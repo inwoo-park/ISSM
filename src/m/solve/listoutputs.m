@@ -116,6 +116,7 @@
 %DamageEffectiveDeviatoricStressPrincipalValue1
 %DamageEffectiveDeviatoricStressPrincipalValue2
 %DamageEffectiveDeviatoricStressPrincipalValue3
+%DamageResidual
 %DebrisThickness
 %DegreeOfChannelization
 %DepthBelowSurface

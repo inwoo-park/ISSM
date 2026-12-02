@@ -925,6 +925,7 @@ enum definitions{
 	DamageEffectiveDeviatoricStressPrincipalValue1Enum,
 	DamageEffectiveDeviatoricStressPrincipalValue2Enum,
 	DamageEffectiveDeviatoricStressPrincipalValue3Enum,
+	DamageResidualEnum,
 	DebrisThicknessEnum,
 	DegreeOfChannelizationEnum,
 	DepthBelowSurfaceEnum,

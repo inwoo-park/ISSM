@@ -62,6 +62,9 @@ void damage_core(FemModel* femmodel){
 		if(VerboseSolution()) _printf0_("   update damage input F\n");
 		analysis->ComputeDamageFInput(femmodel);
 
+		if(VerboseSolution()) _printf0_("   update residual term\n");
+		analysis->ComputeSUPGResidual(femmodel);
+
 		/*Solve for damage transport*/
 		if(stabilization==3){ /* FCT */
 			solutionsequence_fct(femmodel);
@@ -71,6 +74,8 @@ void damage_core(FemModel* femmodel){
 		}else{ /* default settings: Artificial diffusion, streamline upwinding*/
 			solutionsequence_linear(femmodel);
 		}
+
+		/*Clear analysis*/
 		delete analysis;
 
 		if(domaintype==Domain2DhorizontalEnum){
