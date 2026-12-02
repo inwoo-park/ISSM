@@ -134,6 +134,11 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 	//iomodel->DeleteData(1,"md.flowequation.element_equation");
 
    /*First, reset all F to 0 */
+	/*NOTE: old version. "InputUpdateFromConstantx" works same as below code section.*/
+	//for(Object* & object : elements->objects){
+	//	Element*       element = xDynamicCast<Element*>(object);
+	//	element->SetElementInput(inputs,DamageFEnum,0.);
+	//}
 	InputUpdateFromConstantx(inputs,elements,0.,DamageFEnum);
 
 	/*What input do I need to run my damage evolution model?*/
@@ -2031,9 +2036,9 @@ void DamageEvolutionAnalysis::ComputeEffectiveStress(Element* element){/*{{{*/
 	Input* sealevel_input = element->GetInput(SealevelEnum); _assert_(sealevel_input);
 
 	Input* damage_input = NULL;
-	if(domaintype==Domain2DhorizontalEnum){ damage_input = element->GetInput(DamageDbarEnum); _assert_(damage_input); }
-	else if(domaintype==Domain2DverticalEnum){ damage_input = element->GetInput(DamageDEnum); _assert_(damage_input); }
-	else if(domaintype==Domain3DEnum){ damage_input = element->GetInput(DamageDEnum); _assert_(damage_input); }
+	if(domaintype==Domain2DhorizontalEnum){ damage_input = element->GetInput(DamageDbarOldEnum); _assert_(damage_input); }
+	else if(domaintype==Domain2DverticalEnum){ damage_input = element->GetInput(DamageDOldEnum); _assert_(damage_input); }
+	else if(domaintype==Domain3DEnum){ damage_input = element->GetInput(DamageDOldEnum); _assert_(damage_input); }
 	else{ _error_("not implemented yet"); }
 
 	Gauss* gauss=element->NewGauss();
