@@ -2140,8 +2140,6 @@ void       Element::InputCreateLocal(IssmDouble* vector,Inputs* inputs,IoModel* 
 			xDelete<IssmDouble>(times);
 		}
 		else if(M==iomodel->numberofelements){
-			_error_("TO BE ADDED 2");
-
 			/*This is a Patch!*/
 			IssmDouble* evalues = xNew<IssmDouble>(N);
 			for(int j=0;j<N;j++) evalues[j]=vector[this->lid*N+j];
@@ -2210,14 +2208,13 @@ void       Element::InputCreateLocal(IssmDouble* vector,Inputs* inputs,IoModel* 
 			else _error_("could not recognize nature of vector from code " << code);
 		}
 		else if(M==iomodel->numberofelements+1){
-			_error_("TO BE ADDED");
 			/*create transient input: */
 			IssmDouble* times = xNew<IssmDouble>(N);
-			for(int t=0;t<N;t++) times[t] = vector[(M-1)*N+t];
+			for(int t=0;t<N;t++) times[t] = vector[iomodel->numberofelements_local*N+t];
 			inputs->SetTransientInput(vector_enum,times,N);
 			TransientInput* transientinput = inputs->GetTransientInput(vector_enum);
 			for(int t=0;t<N;t++){
-				IssmDouble value=vector[N*this->Sid()+t];
+				IssmDouble value=vector[N*this->lid+t];
 				switch(this->ObjectEnum()){
 					case TriaEnum:  transientinput->AddTriaTimeInput( t,1,&(this->lid),&value,P0Enum); break;
 					case PentaEnum: transientinput->AddPentaTimeInput(t,1,&(this->lid),&value,P0Enum); break;
@@ -2232,12 +2229,11 @@ void       Element::InputCreateLocal(IssmDouble* vector,Inputs* inputs,IoModel* 
 		}
 	}
 	else if(vector_type==3){ //Double array matrix
-		_error_("TO BE ADDED");
 
-		/*For right now we are static */
+		/*For right now we are static (rows are local elements, see IoModel::FetchDataLocal)*/
 		if(M==iomodel->numberofelements){
 			IssmDouble* layers = xNewZeroInit<IssmDouble>(N);
-			for(int t=0;t<N;t++) layers[t] = vector[N*this->Sid()+t];
+			for(int t=0;t<N;t++) layers[t] = vector[N*this->lid+t];
 			inputs->SetArrayInput(vector_enum,this->lid,layers,N);
 			xDelete<IssmDouble>(layers);
 		}
@@ -4982,10 +4978,10 @@ void       Element::ResultToVector(Vector<IssmDouble>* vector,int output_enum){/
 } /*}}}*/
 void       Element::RignotMeltParameterization(){/*{{{*/
 
-	const int numvertices = this->GetNumberOfVertices();
-	IssmDouble A, B, alpha, beta;
-	IssmDouble bed,qsg,qsg_basin,TF,yts;
-	int numbasins,basinid;
+	const int   numvertices = this->GetNumberOfVertices();
+	IssmDouble  A, B, alpha, beta;
+	IssmDouble  bed,qsg,qsg_basin,TF,yts;
+	int         numbasins,basinid,temp;
 	IssmDouble* basin_icefront_area=NULL;
 
 	/* Coefficients */
@@ -5002,8 +4998,10 @@ void       Element::RignotMeltParameterization(){/*{{{*/
 
 	this->FindParam(&yts, ConstantsYtsEnum);
 	this->parameters->FindParam(&numbasins,FrontalForcingsNumberofBasinsEnum);
-	this->parameters->FindParam(&basin_icefront_area,&numbasins,FrontalForcingsBasinIcefrontAreaEnum);
+	this->parameters->FindParam(&basin_icefront_area,&temp,FrontalForcingsBasinIcefrontAreaEnum); _assert_(temp==numbasins);
 	IssmDouble meltrates[MAXVERTICES];  
+	_assert_(basinid<=numbasins);
+	//_assert_(basinid>=0);
 
 	/* Start looping on the number of vertices: */
 	Gauss* gauss=this->NewGauss();
@@ -5015,8 +5013,9 @@ void       Element::RignotMeltParameterization(){/*{{{*/
 		qsg_input->GetInputValue(&qsg,gauss);
 		TF_input->GetInputValue(&TF,gauss);
 
-		if(basin_icefront_area[basinid]==0.) meltrates[iv]=0.;
+		if(basin_icefront_area[basinid]==0. || basinid<0) meltrates[iv]=0.;
 		else{
+			_assert_(basinid<temp);
 			/* change the unit of qsg (m^3/d -> m/d) with ice front area */
 			qsg_basin=qsg/basin_icefront_area[basinid];
 
@@ -5043,7 +5042,12 @@ void       Element::SetSubglacialDischargeFromBasins(IssmDouble* basin_discharge
 	IssmDouble qsg[MAXVERTICES];
 
 	this->GetInputValue(&basinid,FrontalForcingsBasinIdEnum);
-	for(int iv=0;iv<numvertices;iv++) qsg[iv] = (basinid<0) ? 0. : basin_discharge[basinid];
+	for(int iv=0;iv<numvertices;iv++){
+		qsg[iv] = (basinid<0) ? 0. : basin_discharge[basinid];
+		_assert_(qsg[iv]>=0.);
+		_assert_(!xIsNan<IssmDouble>(qsg[iv]));
+		_assert_(!xIsInf<IssmDouble>(qsg[iv]));
+	}
 
 	this->AddInput(FrontalForcingsSubglacialDischargeEnum,&qsg[0],P1Enum);
 }
