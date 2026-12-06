@@ -63,10 +63,10 @@ void damage_core(FemModel* femmodel){
 		analysis->ComputeDamageFInput(femmodel);
 
 		/*Solve for damage transport*/
-		if(stabilization==3){ /* FCT */
+		if(stabilization==4){ /* FCT */
 			solutionsequence_fct(femmodel);
 		}
-		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* CG: SUPG*/
+		else if((stabilization==5) || (stabilization==6) || (stabilization==7) || (stabilization==10)){ /* CG: SUPG*/
 			solutionsequence_damage_nonlinear(femmodel);
 		}else{ /* default settings: Artificial diffusion, streamline upwinding*/
 			solutionsequence_linear(femmodel);

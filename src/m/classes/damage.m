@@ -132,7 +132,7 @@ classdef damage
 					error('Error: Invalid class of md.materials (=%s). md.materials should be a subclass of "matdamageice".',class(md.materials));
 				end
 
-				md = checkfield(md,'fieldname','damage.law','numel',[1],'values',[0,1,2,3,4,10]);
+				md = checkfield(md,'fieldname','damage.law','numel',[1],'values',[0,1,2,4,5,6,10]);
 				if self.law == 1
 					if ~(isa(md.mesh,'mesh2dvertical') | isa(md.mesh,'mesh3dprisms'))
 						error('Error: Damage law with 1 (Pralong et al. 2005) is only allowed in ''mesh2dvertical'' and ''mesh2dprisms.');
@@ -196,7 +196,7 @@ classdef damage
 				fielddisplay(self,'max_damage','maximum possible damage (0<=max_damage<1)');
 				fielddisplay(self,'critical_damage','critical damage. When D > D_crit is satisfied, D reaches maximum damage. (default: 1-1e-6; Duddu et al., 2013)');
 				
-				fielddisplay(self,'stabilization','0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 3: flux corrected transport, 4: SUPG1, 5: SUPG2');
+				fielddisplay(self,'stabilization','0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 4: flux corrected transport, 5: SUPG1, 6: SUPG2');
 				fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: YZbeta (default: 0)')
 				fielddisplay(self,'maxiter','maximum number of non linear iterations');
 				fielddisplay(self,'restol','mechanical equiv_stress residual convergence criterion (default: 0.001)');

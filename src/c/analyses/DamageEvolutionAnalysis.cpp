@@ -19,10 +19,12 @@ void DamageEvolutionAnalysis::CreateConstraints(Constraints* constraints,IoModel
 	iomodel->FindConstant(&finiteelement,"md.damage.elementinterp");
 
 	/*Do not add constraints in DG,  they are weakly imposed*/
-	IoModelToConstraintsx(constraints,iomodel,"md.damage.spcdamage",DamageEvolutionAnalysisEnum,finiteelement);
+	if(stabilization !=3){
+		IoModelToConstraintsx(constraints,iomodel,"md.damage.spcdamage",DamageEvolutionAnalysisEnum,finiteelement);
+	}
 
 	/*FCT, constraints are imposed using penalties*/
-	if(stabilization==3){
+	if(stabilization==4){
 		constraints->ActivatePenaltyMethod(DamageEvolutionAnalysisEnum);
 	}
 }/*}}}*/
@@ -33,7 +35,7 @@ void DamageEvolutionAnalysis::CreateLoads(Loads* loads, IoModel* iomodel){/*{{{*
 	iomodel->FindConstant(&stabilization,"md.damage.stabilization");
 
 	/*Loads only in DG*/
-	if(false){
+	if(stabilization==3){
 		if((iomodel->domaintype==Domain2DhorizontalEnum) || (iomodel->domaintype==Domain2DverticalEnum)){/*{{{*/
 			/*Get faces and elements*/
 			CreateFaces(iomodel);
@@ -94,7 +96,7 @@ void DamageEvolutionAnalysis::CreateNodes(Nodes* nodes,IoModel* iomodel,bool isa
 	iomodel->FindConstant(&finiteelement,"md.damage.elementinterp");
 
 	/*Create Nodes either DG or CG depending on stabilization*/
-	if(true){ /* CG / FCT scheme */
+	if(stabilization != 3){ /* CG / FCT scheme */
 		::CreateNodes(nodes,iomodel,DamageEvolutionAnalysisEnum,finiteelement,isamr);
 	}else{ /* DG scheme */
 		::CreateNodes(nodes,iomodel,DamageEvolutionAnalysisEnum,P1DGEnum,isamr);
@@ -112,7 +114,7 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 
 	/*Finite element type*/
 	iomodel->FindConstant(&finiteelement,"md.damage.elementinterp");
-	if(false){
+	if(stabilization==3){
 		finiteelement=P1DGEnum;
 	}
 
@@ -158,6 +160,9 @@ void DamageEvolutionAnalysis::UpdateElements(Elements* elements,Inputs* inputs,I
 	iomodel->FetchDataToInput(inputs,elements,"md.initialization.sealevel",SealevelEnum,0.0);
 
 	if(stabilization==3){
+		iomodel->FetchDataToInput(inputs,elements,"md.damage.spcdamage",DamageSpcdamageEnum); //for DG, we need the spc in the element
+	}
+	if(stabilization==4){
 		iomodel->FetchDataToInput(inputs,elements,"md.damage.spcdamage",DamageSpcdamageEnum); //for FCT, we need the spc in the element (penlaties)
 	}
 
@@ -1044,10 +1049,10 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 			}
 		} /* }}} */
 		/*SUPG: */
-		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* {{{ */
+		else if((stabilization==5) || (stabilization==6) || (stabilization==7) || (stabilization==10)){ /* {{{ */
 			if(dim==2){
 				switch(stabilization){
-					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+					case 5:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
 						element->ElementSizes(&hx,&hy,&hz);
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
 
@@ -1058,7 +1063,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau = hk/(2.0*vel);
 						break;
 					} /*}}}*/
-					case 5:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Isostroic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
@@ -1091,7 +1096,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+					case 5:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
 						element->ElementSizes(&hx,&hy,&hz);
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 
@@ -1108,7 +1113,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau_v = tau_v;
 						break;
 					} /*}}}*/
-					case 5:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Isostroic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
@@ -1126,7 +1131,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 6:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 
@@ -1193,7 +1198,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 			}
 		} /*}}}*/
 		/*SUPG: */
-		else if((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /*{{{*/
+		else if((stabilization==5) || (stabilization==6) || (stabilization==7) || (stabilization==10)){ /*{{{*/
 			if(dim==2){ /*{{{*/
 				/* Mass matrix: - part 2*/
 				factor = gauss->weight*Jdet;
@@ -1421,7 +1426,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 			pe->values[i]+=factor*basis[i];
 		}
 
-		if ((stabilization==4) || (stabilization==5) || (stabilization==6) || (stabilization==10)){ /* SUPG {{{*/
+		if ((stabilization==5) || (stabilization==6) || (stabilization==7) || (stabilization==10)){ /* SUPG {{{*/
 			if (dim==2){
 				/* Get velocity */
 				vx_input->GetInputValue(&u,gauss); vxm_input->GetInputValue(&um,gauss); vx=u-um;
@@ -1443,7 +1448,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau=h*xi/(2.*vel);
 						break;
 					} /*}}}*/
-					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+					case 5:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
 						element->ElementSizes(&hx,&hy,&hz);
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
 
@@ -1454,7 +1459,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau = hk/(2.0*vel);
 						break;
 					} /*}}}*/
-					case 5:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Isostroic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
@@ -1466,7 +1471,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau = 1/(temp+1e-14);
 						break;
 					} /*}}}*/
-					case 6:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
 
@@ -1528,7 +1533,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 4:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
+					case 5:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
 						element->ElementSizes(&hx,&hy,&hz);
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 
@@ -1545,7 +1550,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau_v = tau_v;
 						break;
 					} /*}}}*/
-					case 5:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Isostroic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
@@ -1563,7 +1568,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 6:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 

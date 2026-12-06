@@ -70,7 +70,7 @@ class damage(object):
             s += '{}\n'.format(fielddisplay(self, "spcdamage", "damage constraints (NaN means no constraint)"))
             s += "{}\n".format(fielddisplay(self, "max_damage", "maximum possible damage (0 <=max_damage < 1)"))
             s += "{}\n".format(fielddisplay(self, "critical_damage",'critical damage. When D > D_crit is satisfied, D reaches maximum damage. (default: 1-1e-6; Duddu et al., 2013)'))
-            s += "{}\n".format(fielddisplay(self, "stabilization", "0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 3: flux corrected transport, 4: SUPG1, 5: SUPG2"))
+            s += "{}\n".format(fielddisplay(self, "stabilization", "0: no stabilization, 1: artificial diffusion, 2: streamline upwinding, 4: flux corrected transport, 5: SUPG1, 6: SUPG2"))
             s += "{}\n".format(fielddisplay(self, 'shock_capture', 'discontinuity (or shock) capturing in SUPG using YZbeta. 0: off, 1: YZbeta (default: 0)'))
             s += "{}\n".format(fielddisplay(self, "maxiter", "maximum number of non linear iterations"))
             s += "{}\n".format(fielddisplay(self, "elementinterp", "interpolation scheme for finite elements [''P1'', ''P2'']"))
@@ -210,7 +210,7 @@ class damage(object):
             if not isinstance(md.materials,matdamageice):
                 raise Exception('Error: Invalid class of md.materials (=%s). md.materials should be a subclass of "matdamageice".'%(type(md.materials)))
 
-            md = checkfield(md, 'fieldname', 'damage.law', 'numel', [1], 'values', [0, 1, 2, 3, 4, 10])
+            md = checkfield(md, 'fieldname', 'damage.law', 'numel', [1], 'values', [0, 1, 2, 4, 5, 6, 10])
             if self.law == 1:
                 if not (isinstance(md.mesh,mesh2dvertical) | isinstance(md.mesh,mesh3dprisims)):
                     raise Exception("Error: Damage law with 1 (Pralong et al., 2005) is only allowed in 'mesh2dvertical' and 'mesh3dprisims")
