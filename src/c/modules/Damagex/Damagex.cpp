@@ -17,6 +17,8 @@ void Damagex(FemModel* femmodel){
 	switch(damagelaw){
 		case 0:
 			if(VerboseModule()) _printf0_("   computing damage analytically\n");
+			/*TODO: Remove? duplication of DamageD and DamageDbar has already been handled in "damage_core.cpp".
+			 *It would be better to avoid duplicating it here as well. */
 			InputDuplicatex(femmodel,DamageDEnum,DamageDOldEnum);
 			InputDuplicatex(femmodel,DamageDbarEnum,DamageDbarOldEnum);
 			femmodel->ElementOperationx(&Element::ComputeNewDamage);
