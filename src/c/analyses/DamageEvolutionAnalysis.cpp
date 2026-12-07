@@ -904,10 +904,10 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 	element->FindParam(&shock_capture,DamageShockCaptureEnum);
 	Input* damage_input     =NULL;
 	Input* damage_old_input =NULL;
-	if(domaintype==Domain3DEnum){
+	if(domaintype==Domain3DEnum || (domaintype==Domain2DverticalEnum)){
 		damage_input    =element->GetInput(DamageDEnum); _assert_(damage_input);
 		damage_old_input=element->GetInput(DamageDOldEnum); _assert_(damage_old_input);
-	}else if((domaintype==Domain2DhorizontalEnum) || (domaintype==Domain2DverticalEnum)){
+	}else if(domaintype==Domain2DhorizontalEnum){
 		damage_input    =element->GetInput(DamageDbarEnum); _assert_(damage_input);
 		damage_old_input=element->GetInput(DamageDbarOldEnum); _assert_(damage_old_input);
 	}else _error_("Not implemented yet");
@@ -1052,6 +1052,14 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 		else if((stabilization==5) || (stabilization==6) || (stabilization==7) || (stabilization==10)){ /* {{{ */
 			if(dim==2){
 				switch(stabilization){
+					case 10:{ /*Isotropic: use min edge{{{*/
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						h=element->MinEdgeLength(xyz_list);
+						xi=1.0;
+						tau=h*xi/(2.*vel);
+						break;
+					} /*}}}*/
 					case 5:{ /*Anisotropic: use different tau in horizontal and vertical {{{*/
 						element->ElementSizes(&hx,&hy,&hz);
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
@@ -1063,7 +1071,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau = hk/(2.0*vel);
 						break;
 					} /*}}}*/
-					case 6:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Anisotropic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
@@ -1078,9 +1086,29 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau = 1/(temp+1e-14);
 						break;
 					} /*}}}*/
-				default: /*{{{*/
-					_error_("not supported for 2d horiziontal model");
-					/*}}}*/
+					case 7:{ /*Anisotropic: nodal based + time dependent {{{*/
+						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
+						vel=sqrt(vx*vx + vy*vy)+1.e-14;
+
+						IssmDouble tau1=dt/2;
+						IssmDouble tau2=0.0;
+
+						IssmDouble temp=0.0;
+						for(int i=0;i<numnodes;i++){
+							temp+=fabs(vx*dbasis[0*numnodes+i] + vy*dbasis[1*numnodes+i]);
+						}
+						//h = 2*vel/(temp+1e-14);
+						//tau2=h/(2.0*vel);
+						
+						tau2 = 1/(temp+1e-14);
+
+						tau=1/sqrt(1/(tau1*tau1) + 1/(tau2*tau2));
+
+						break;
+					} /*}}}*/
+					default: /*{{{*/
+						_error_("not supported for 2d horiziontal model");
+						/*}}}*/
 				}
 			}
 			else if (dim==3){
@@ -1113,7 +1141,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau_v = tau_v;
 						break;
 					} /*}}}*/
-					case 6:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Anisotropic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
@@ -1131,7 +1159,7 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Anisotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 
@@ -1244,6 +1272,11 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						Ke->values[i*numnodes+j]+=factor*(basis[j]*dvxdx+basis[j]*dvydy)*(tau*basis[i]*dvxdx+tau*basis[i]*dvydy);
 					}
 				}
+
+				if(shock_capture == 0){ /* No shock capture scheme {{{*/
+				}/*}}}*/
+				else _error_("Not supported shock_capture scheme (="<< shock_capture <<").");
+				
 			} /*}}}*/
 			else if(dim==3){/*{{{*/
 				/* Mass matrix: - part 2*/
@@ -1291,8 +1324,8 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 					}
 				}
 
-				/*Add YZ-beta: capturing shock*/
-				if (shock_capture == 1){ /*{{{*/
+				/*Add SOLD (Spurious Oscillations at Layers Diminishing) scheme:*/
+				if (shock_capture == 1){ /* YZbeta scheme {{{*/
 					IssmDouble tau_shock = 0.0;
 					IssmDouble D_ref; /* D in [0, 1] */
 					D_ref=max_damage;
@@ -1337,6 +1370,9 @@ ElementMatrix* DamageEvolutionAnalysis::CreateKMatrix(Element* element){/*{{{*/
 						}
 					}	
 				}/*}}}*/
+				else if (shock_capture == 0){ /* Nothing to be done {{{*/
+				}/*}}}*/
+				else _error_("Not supported shock_capture scheme (="<< shock_capture <<").");
 			}/*}}}*/
 		} /*}}}*/
 	}
@@ -1402,10 +1438,8 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 	Input* damaged_input = NULL;
 	Input* damagef_input = element->GetInput(DamageFEnum); _assert_(damagef_input);
 	if(domaintype==Domain2DhorizontalEnum){
-		dim=2;
 		damaged_input = element->GetInput(DamageDbarOldEnum); _assert_(damaged_input);
 	}else if((domaintype==Domain2DverticalEnum) || (domaintype==Domain3DEnum)) {
-		dim=3;
 		damaged_input = element->GetInput(DamageDOldEnum); _assert_(damaged_input);
 	}else{
 		_error_("not implemented yet");
@@ -1459,7 +1493,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau = hk/(2.0*vel);
 						break;
 					} /*}}}*/
-					case 6:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Anisotropic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
@@ -1471,7 +1505,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau = 1/(temp+1e-14);
 						break;
 					} /*}}}*/
-					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Anisotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy)+1.e-14;
 
@@ -1550,7 +1584,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau_v = tau_v;
 						break;
 					} /*}}}*/
-					case 6:{ /*Isostroic: nodal based {{{*/
+					case 6:{ /*Anisotropic: nodal based {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						/* Only select advection-term */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
@@ -1568,7 +1602,7 @@ ElementVector* DamageEvolutionAnalysis::CreatePVector(Element* element){/*{{{*/
 						tau_v=tau;
 						break;
 					} /*}}}*/
-					case 7:{ /*Isotropic: nodal based + time dependent {{{*/
+					case 7:{ /*Anisotropic: nodal based + time dependent {{{*/
 						/* stabilization parameter: Tezduyar 2000, 10.1016/S0045-7825(00)00211-5 */
 						vel=sqrt(vx*vx + vy*vy + vz*vz)+1.e-14;
 
