@@ -137,6 +137,10 @@ classdef damage
 					if ~(isa(md.mesh,'mesh2dvertical') | isa(md.mesh,'mesh3dprisms'))
 						error('Error: Damage law with 1 (Pralong et al. 2005) is only allowed in ''mesh2dvertical'' and ''mesh2dprisms.');
 					end
+
+					% NOTE: isdamage_exponent is only for law=1 (pralong)
+					% FIXME: isdamage_exponent = 2 not supported. Fix later.
+					md = checkfield(md,'fieldname','damage.isdamage_exponent','numel',[1],'values',[0 1 3]);
 				end
 				md = checkfield(md,'fieldname','damage.D','>=',0,'<=',self.max_damage,'size',[md.mesh.numberofvertices 1]);
 				md = checkfield(md,'fieldname','damage.spcdamage','Inf',1,'timeseries',1);
@@ -160,8 +164,6 @@ classdef damage
 				md = checkfield(md,'fieldname','damage.c2','>=',0);
 				md = checkfield(md,'fieldname','damage.c3','>=',0);
 				md = checkfield(md,'fieldname','damage.c4','>=',0);
-				% FIXME: isdamage_exponent = 2 not supported. Fix later.
-				md = checkfield(md,'fieldname','damage.isdamage_exponent','numel',[1],'values',[0 1 3]);
 				md = checkfield(md,'fieldname','damage.isPeff','numel',[1],'values',[0 1]);
 				md = checkfield(md,'fieldname','damage.iseffective_stress','numel',[1],'values',[0 1]);
 				md = checkfield(md,'fieldname','damage.equiv_stress','numel',[1],'values',[0 1 2 3]);
