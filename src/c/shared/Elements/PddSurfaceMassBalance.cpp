@@ -13,7 +13,7 @@ IssmDouble PddSurfaceMassBalance(IssmDouble* monthlytemperatures, IssmDouble* mo
          IssmDouble signorm, IssmDouble yts, IssmDouble h, IssmDouble s, IssmDouble desfac,
          IssmDouble s0t,IssmDouble s0p, IssmDouble rlaps,IssmDouble rlapslgm,
          IssmDouble TdiffTime,IssmDouble sealevTime, IssmDouble pddsnowfac,IssmDouble pddicefac,
-         IssmDouble rho_water,IssmDouble rho_ice){
+         IssmDouble rho_freshwater,IssmDouble rho_ice){
 
   // output:
   IssmDouble B;    // surface mass balance, melt+accumulation
@@ -71,7 +71,7 @@ IssmDouble PddSurfaceMassBalance(IssmDouble* monthlytemperatures, IssmDouble* mo
   IssmDouble pddsnowfac0=4.3, pddicefac0=8.3;
   IssmDouble snowfac, icefac;
 
-  sconv=(rho_water/rho_ice)/12.; //rhow_rain/rhoi / 12 months
+  sconv=(rho_freshwater/rho_ice)/12.; //rhow_rain/rhoi / 12 months
 
   /*PDD constant*/
   siglim = 2.5*signorm; 
@@ -158,7 +158,7 @@ IssmDouble PddSurfaceMassBalance(IssmDouble* monthlytemperatures, IssmDouble* mo
   } 
   else if(Tsum< 10){
     snwmf = (0.15*(Tsum+1) + (2.65+snowfac-pddsnowfac0))*0.001;
-    smf = (((17.22-icefac)/(pow(11,3)))*pow((10.-Tsum),3) + pddicefac0)*0.001;
+    smf = (((17.22-icefac)/(pow(11,3)))*pow((10.-Tsum),3) + icefac)*0.001;
     //JC,smf = (((icefac-pddicefac0)/(Tsum+1))*pow((10.-Tsum),3) + pddicefac0)*0.001;
   }
   else{

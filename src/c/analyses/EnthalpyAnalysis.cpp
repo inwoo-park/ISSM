@@ -380,9 +380,9 @@ void           EnthalpyAnalysis::ComputeBasalMeltingrate(Element* element){/*{{{
 			friction->GetBasalSlidingSpeeds(&vx, &vy, &vz, gauss);
 			basalfriction=alpha2*(vx*vx + vy*vy + vz*vz);
 			geothermalflux_input->GetInputValue(&geothermalflux,gauss);
-			/* -Mb= Fb-(q-q_geo)/((1-w)*L*rho), and (1-w)*rho=rho_ice, cf Aschwanden 2012, eqs.1, 2, 66*/
+			/* -Mb= Fb-(q-q_geo)/((1-w)*L*rho), and (1-w)*rho=rho_ice; the melt rate is in m/s of water (rho_water), cf Aschwanden 2012, eqs.1, 2, 66*/
 			heating[is]=(heatflux+basalfriction+geothermalflux);
-			meltingrate_enthalpy[is]=heating[is]/(latentheat*rho_ice); // m/s water equivalent
+			meltingrate_enthalpy[is]=heating[is]/(latentheat*rho_water); // m/s water equivalent
 		}
 	}/*}}}*/
 
@@ -395,7 +395,7 @@ void           EnthalpyAnalysis::ComputeBasalMeltingrate(Element* element){/*{{{
 				lambda = -watercolumns[nodedown]/(dt*meltingrate_enthalpy[is]); _assert_(lambda>=0.); _assert_(lambda<1.);
 				watercolumns[nodedown]=0.;
 				basalmeltingrates[nodedown]=lambda*meltingrate_enthalpy[is]; // restrict freeze on only to size of watercolumn
-				enthalpies[nodedown]+=(1.-lambda)*dt/yts*meltingrate_enthalpy[is]*latentheat*rho_ice; // use rest of energy to cool down base: dE=L*m, m=(1-lambda)*meltingrate*rho_ice
+				enthalpies[nodedown]+=(1.-lambda)*dt/yts*meltingrate_enthalpy[is]*latentheat*rho_water; // use rest of energy to cool down base: dE=L*m, m=(1-lambda)*meltingrate*rho_water
 			}
 			else{
 				basalmeltingrates[nodedown]=meltingrate_enthalpy[is];
@@ -418,7 +418,7 @@ void           EnthalpyAnalysis::ComputeBasalMeltingrate(Element* element){/*{{{
 	int finite_element = element->GetElementType(); if(finite_element==P1Enum) finite_element = P1DGEnum;
 	if(dt!=0.){
 		element->AddInput(enthalpy_enum,enthalpies,finite_element);
-		element->AddInput(WatercolumnEnum,watercolumns,finite_element);
+		element->AddInput(WatercolumnEnum,watercolumns,P1DGEnum);
 	}
 	element->AddInput(BasalforcingsGroundediceMeltingRateEnum,basalmeltingrates,P1DGEnum);
 
@@ -699,7 +699,7 @@ ElementVector* EnthalpyAnalysis::CreatePVectorVolume(Element* element){/*{{{*/
 	IssmDouble  pressure, d1pressure[3];
 	IssmDouble  kappa,tau_parameter,diameter,hx,hy,hz;
 	IssmDouble  tau_parameter_anisotropic[2],tau_parameter_hor,tau_parameter_ver;
-	IssmDouble  u,v,w;
+	IssmDouble  u,v,w,um,vm,wm;
 	IssmDouble  scalar_def, scalar_sens ,scalar_transient;
 	IssmDouble* xyz_list = NULL;
 	IssmDouble  d1H_d1P, d1P2;
@@ -725,6 +725,9 @@ ElementVector* EnthalpyAnalysis::CreatePVectorVolume(Element* element){/*{{{*/
 	Input* vx_input=element->GetInput(VxEnum); _assert_(vx_input);
 	Input* vy_input=element->GetInput(VyEnum); _assert_(vy_input);
 	Input* vz_input=element->GetInput(VzEnum); _assert_(vz_input);
+	Input* vxm_input = element->GetInput(VxMeshEnum); _assert_(vxm_input);
+	Input* vym_input = element->GetInput(VyMeshEnum); _assert_(vym_input);
+	Input* vzm_input = element->GetInput(VzMeshEnum); _assert_(vzm_input);
 	Input* enthalpypicard_input=element->GetInput(EnthalpyPicardEnum); _assert_(enthalpypicard_input);
 	Input* pressure_input=element->GetInput(PressureEnum); _assert_(pressure_input);
 	Input* enthalpy_input=NULL;
@@ -778,9 +781,9 @@ ElementVector* EnthalpyAnalysis::CreatePVectorVolume(Element* element){/*{{{*/
 			element->NodalFunctionsDerivatives(dbasis,xyz_list,gauss);
 			diameter=element->MinEdgeLength(xyz_list);
 			kappa=this->EnthalpyDiffusionParameterVolume(element,EnthalpyPicardEnum); _assert_(kappa>=0.);
-			vx_input->GetInputValue(&u,gauss);
-			vy_input->GetInputValue(&v,gauss);
-			vz_input->GetInputValue(&w,gauss);
+			vx_input->GetInputValue(&u,gauss); vxm_input->GetInputValue(&um,gauss); u-=um;
+			vy_input->GetInputValue(&v,gauss); vym_input->GetInputValue(&vm,gauss); v-=vm;
+			vz_input->GetInputValue(&w,gauss); vzm_input->GetInputValue(&wm,gauss); w-=wm;
 			tau_parameter=element->StabilizationParameter(u,v,w,diameter,kappa/rho_ice);
 
 			for(i=0;i<numnodes;i++) pe->values[i]+=tau_parameter*scalar_def*(u*dbasis[0*numnodes+i]+v*dbasis[1*numnodes+i]+w*dbasis[2*numnodes+i]);
@@ -794,9 +797,9 @@ ElementVector* EnthalpyAnalysis::CreatePVectorVolume(Element* element){/*{{{*/
 			element->NodalFunctionsDerivatives(dbasis,xyz_list,gauss);
 			element->ElementSizes(&hx,&hy,&hz);
 			kappa=this->EnthalpyDiffusionParameterVolume(element,EnthalpyPicardEnum); _assert_(kappa>=0.);
-			vx_input->GetInputValue(&u,gauss);
-			vy_input->GetInputValue(&v,gauss);
-			vz_input->GetInputValue(&w,gauss);
+			vx_input->GetInputValue(&u,gauss); vxm_input->GetInputValue(&um,gauss); u-=um;
+			vy_input->GetInputValue(&v,gauss); vym_input->GetInputValue(&vm,gauss); v-=vm;
+			vz_input->GetInputValue(&w,gauss); vzm_input->GetInputValue(&wm,gauss); w-=wm;
 			element->StabilizationParameterAnisotropic(&tau_parameter_anisotropic[0],u,v,w,hx,hy,hz,kappa/rho_ice);
 			tau_parameter_hor=tau_parameter_anisotropic[0];
 			tau_parameter_ver=tau_parameter_anisotropic[1];
@@ -1041,8 +1044,7 @@ void				EnthalpyAnalysis::DrainageUpdateWatercolumn(FemModel* femmodel){/*{{{*/
 		for(k=0;k<numbasalnodes;k++){
 			watercolumn[basalnodeindices[k]]+=dt*drainage_int[basalnodeindices[k]];
 		}
-		int finite_element = element->GetElementType(); if(finite_element==P1Enum) finite_element = P1DGEnum;
-		element->AddInput(WatercolumnEnum, watercolumn,finite_element);
+		element->AddInput(WatercolumnEnum, watercolumn,P1DGEnum);
 
 		xDelete<IssmDouble>(watercolumn);
 		xDelete<IssmDouble>(drainage_int);

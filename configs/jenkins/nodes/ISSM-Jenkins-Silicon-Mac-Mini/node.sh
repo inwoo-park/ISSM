@@ -14,11 +14,11 @@
 
 # Paths to required libraries.
 LIBGFORTRAN_ROOT="/opt/local/lib/gcc15"
-LIBGCC_ROOT="${LIBGFORTRAN_ROOT}/gcc/x86_64-apple-darwin21/15.3.0"
 
-LIBGFORTRAN_STATIC="${LIBGFORTRAN_ROOT}/libgfortran.a"
-LIBQUADMATH_STATIC="${LIBGFORTRAN_ROOT}/libquadmath.a"
-LIBGCC_STATIC="${LIBGCC_ROOT}/libgcc.a"
+export LIBGCC_ROOT="${LIBGFORTRAN_ROOT}/gcc/aarch64-apple-darwin27/15.3.0"
+export LIBGFORTRAN_STATIC="${LIBGFORTRAN_ROOT}/libgfortran.a"
+export LIBQUADMATH_STATIC="${LIBGFORTRAN_ROOT}/libquadmath.a"
+export LIBGCC_STATIC="${LIBGCC_ROOT}/libgcc.a"
 
 JENKINS_WORKSPACE="/Users/jenkins/workspace"
 EXTDIR_BASIC="${JENKINS_WORKSPACE}/macOS-Silicon-Ext-Basic/externalpackages"

@@ -79,6 +79,7 @@
 	BasalforcingsIsmip7TfDepthsEnum
 	BasalforcingsIsmip7NumBasinsEnum
 	BasalforcingsIsmip7GammaEnum
+	BasalforcingsIsPiecewiseLinearEnum
 	BasalforcingsLinearNumBasinsEnum
 	BasalforcingsLinearNumBreaksEnum
 	BasalforcingsLinearNumParamsEnum
@@ -4016,6 +4017,7 @@ function EnumToString(enum::IssmEnum)
 	if(enum==BasalforcingsIsmip7TfDepthsEnum) return "BasalforcingsIsmip7TfDepths" end
 	if(enum==BasalforcingsIsmip7NumBasinsEnum) return "BasalforcingsIsmip7NumBasins" end
 	if(enum==BasalforcingsIsmip7GammaEnum) return "BasalforcingsIsmip7Gamma" end
+	if(enum==BasalforcingsIsPiecewiseLinearEnum) return "BasalforcingsIsPiecewiseLinear" end
 	if(enum==BasalforcingsLinearNumBasinsEnum) return "BasalforcingsLinearNumBasins" end
 	if(enum==BasalforcingsLinearNumBreaksEnum) return "BasalforcingsLinearNumBreaks" end
 	if(enum==BasalforcingsLinearNumParamsEnum) return "BasalforcingsLinearNumParams" end
@@ -7953,6 +7955,7 @@ function StringToEnum(name::String)
 	if(name=="BasalforcingsIsmip7TfDepths") return BasalforcingsIsmip7TfDepthsEnum  end
 	if(name=="BasalforcingsIsmip7NumBasins") return BasalforcingsIsmip7NumBasinsEnum  end
 	if(name=="BasalforcingsIsmip7Gamma") return BasalforcingsIsmip7GammaEnum  end
+	if(name=="BasalforcingsIsPiecewiseLinear") return BasalforcingsIsPiecewiseLinearEnum  end
 	if(name=="BasalforcingsLinearNumBasins") return BasalforcingsLinearNumBasinsEnum  end
 	if(name=="BasalforcingsLinearNumBreaks") return BasalforcingsLinearNumBreaksEnum  end
 	if(name=="BasalforcingsLinearNumParams") return BasalforcingsLinearNumParamsEnum  end

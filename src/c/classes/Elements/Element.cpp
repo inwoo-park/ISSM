@@ -223,12 +223,15 @@ void       Element::BasinLinearFloatingiceMeltingRate(IssmDouble* deepwaterel,Is
 	int basinid;
    IssmDouble alpha;
    IssmDouble base[MAXVERTICES];
+   IssmDouble sealevel[MAXVERTICES];
    IssmDouble values[MAXVERTICES];
    IssmDouble deepwatermelt[MAXVERTICES];
 
 	/*Get element-specific values*/
 	this->GetInputValue(&basinid,BasalforcingsLinearBasinIdEnum);
 	this->GetInputListOnVertices(&base[0],BaseEnum);
+	this->GetInputListOnVertices(&sealevel[0],SealevelEnum);
+	for(int i=0;i<NUM_VERTICES;i++) base[i]-=sealevel[i]; /*elevation relative to sea level*/
    this->GetInputListOnVertices(&deepwatermelt[0],BasalforcingsSpatialDeepwaterMeltingRateEnum);
 
 	/*Compute melt rate at vertices according to basin-specific values of input arguments*/
@@ -2827,9 +2830,11 @@ void       Element::LinearFloatingiceMeltingRate(){/*{{{*/
 
 	IssmDouble deepwaterel,upperwaterel,deepwatermelt,upperwatermelt;
 	IssmDouble base[MAXVERTICES];
+	IssmDouble sealevel[MAXVERTICES];
 	IssmDouble perturbation[MAXVERTICES];
 	IssmDouble values[MAXVERTICES];
 	IssmDouble time;
+	bool ispiecelinear=false;
 
 	parameters->FindParam(&time,TimeEnum);
 	parameters->FindParam(&deepwaterel,BasalforcingsDeepwaterElevationEnum,time);
@@ -2837,12 +2842,25 @@ void       Element::LinearFloatingiceMeltingRate(){/*{{{*/
 	parameters->FindParam(&upperwaterel,BasalforcingsUpperwaterElevationEnum,time);
 	parameters->FindParam(&upperwatermelt,BasalforcingsUpperwaterMeltingRateEnum,time);
 	_assert_(upperwaterel>deepwaterel);
+	parameters->FindParam(&ispiecelinear,BasalforcingsIsPiecewiseLinearEnum);
 
 	this->GetInputListOnVertices(&base[0],BaseEnum);
+	this->GetInputListOnVertices(&sealevel[0],SealevelEnum);
+	for(int i=0;i<NUM_VERTICES;i++) base[i]-=sealevel[i]; /*elevation relative to sea level*/
 	this->GetInputListOnVertices(&perturbation[0],BasalforcingsPerturbationMeltingRateEnum);
 	for(int i=0;i<NUM_VERTICES;i++){
 		if(base[i]>=upperwaterel){
-			values[i]=upperwatermelt;
+			if (ispiecelinear) {
+				if(base[i]>=0.){
+					values[i]=0.;
+				}
+				else {
+					values[i]=upperwatermelt*base[i]/upperwaterel;
+				}
+			}
+			else {
+				values[i]=upperwatermelt;
+			}
 		}
 		else if (base[i]<deepwaterel){
 			values[i]=deepwatermelt;
@@ -2870,9 +2888,12 @@ void       Element::SpatialLinearFloatingiceMeltingRate(){/*{{{*/
 	IssmDouble upperwaterel[MAXVERTICES];
 	IssmDouble perturbation[MAXVERTICES];
 	IssmDouble base[MAXVERTICES];
+	IssmDouble sealevel[MAXVERTICES];
 	IssmDouble values[MAXVERTICES];
 
 	this->GetInputListOnVertices(&base[0],BaseEnum);
+	this->GetInputListOnVertices(&sealevel[0],SealevelEnum);
+	for(int i=0;i<NUM_VERTICES;i++) base[i]-=sealevel[i]; /*elevation relative to sea level*/
 	this->GetInputListOnVertices(&deepwatermelt[0],BasalforcingsSpatialDeepwaterMeltingRateEnum);
 	this->GetInputListOnVertices(&deepwaterel[0],BasalforcingsSpatialDeepwaterElevationEnum);
 	this->GetInputListOnVertices(&upperwatermelt[0],BasalforcingsSpatialUpperwaterMeltingRateEnum);
@@ -3047,6 +3068,7 @@ void       Element::MismipFloatingiceMeltingRate(){/*{{{*/
 
 	IssmDouble thresholdthickness,upperdepthmelt;
 	IssmDouble base[MAXVERTICES];
+	IssmDouble sealevel[MAXVERTICES];
 	IssmDouble bed[MAXVERTICES];
 	IssmDouble meltratefactor[MAXVERTICES];
 	IssmDouble values[MAXVERTICES];
@@ -3056,14 +3078,17 @@ void       Element::MismipFloatingiceMeltingRate(){/*{{{*/
 	parameters->FindParam(&thresholdthickness,BasalforcingsThresholdThicknessEnum);
 	parameters->FindParam(&upperdepthmelt,BasalforcingsUpperdepthMeltEnum);
 	this->GetInputListOnVertices(base,BaseEnum);
+	this->GetInputListOnVertices(sealevel,SealevelEnum);
 	this->GetInputListOnVertices(bed,BedEnum);
 	this->GetInputListOnVertices(meltratefactor,BasalforcingsMeltrateFactorEnum);
 	for(int i=0;i<NUM_VERTICES;i++){
-		if(base[i]>upperdepthmelt){
+		/*Depth criterion is relative to sea level, the water column thickness (base-bed) is not*/
+		IssmDouble zb=base[i]-sealevel[i];
+		if(zb>upperdepthmelt){
 			values[i]=0;
 		}
 		else{
-			values[i]=meltratefactor[i]*tanh((base[i]-bed[i])/thresholdthickness)*(upperdepthmelt-base[i]);
+			values[i]=meltratefactor[i]*tanh((base[i]-bed[i])/thresholdthickness)*(upperdepthmelt-zb);
 		}
 	}
 
@@ -3236,6 +3261,7 @@ void       Element::BeckmannGoosseFloatingiceMeltingRate(){/*{{{*/
 	IssmDouble thermal_exchange_vel = this->FindParam(MaterialsThermalExchangeVelocityEnum);
 
 	IssmDouble base[MAXVERTICES];
+	IssmDouble sealevel[MAXVERTICES];
 	IssmDouble values[MAXVERTICES];
 	IssmDouble oceansalinity [MAXVERTICES];
 	IssmDouble oceantemp[MAXVERTICES];
@@ -3246,6 +3272,7 @@ void       Element::BeckmannGoosseFloatingiceMeltingRate(){/*{{{*/
 	this->parameters->FindParam(&isthermalforcing,BasalforcingsIsThermalForcingEnum);
 	/*Retrieve Inputs*/
 	this->GetInputListOnVertices(base,BaseEnum);
+	this->GetInputListOnVertices(sealevel,SealevelEnum);
 	this->GetInputListOnVertices(meltratefactor,BasalforcingsMeltrateFactorEnum);
 	if(isthermalforcing==false){
 		this->GetInputListOnVertices(oceansalinity,BasalforcingsOceanSalinityEnum);
@@ -3259,7 +3286,7 @@ void       Element::BeckmannGoosseFloatingiceMeltingRate(){/*{{{*/
 	for(int i=0;i<numvertices;i++){
 		/*Case of temperature-and-salinity inputs*/
 		if(isthermalforcing==false){
-			T_fr       = (0.0939-0.057*oceansalinity[i]+7.64e-4*base[i]); //freezing point [degC]
+			T_fr       = (0.0939-0.057*oceansalinity[i]+7.64e-4*(base[i]-sealevel[i])); //freezing point [degC], depth relative to sea level
 			T_forcing  = oceantemp[i]-T_fr; //thermal forcing [K]
 		}
 		/*Case of thermal forcing input*/
@@ -3566,6 +3593,7 @@ void       Element::PicoComputeBasalMelt(){/*{{{*/
 	IssmDouble E0, Cd, CdT, YT, lam1, lam2, lam3, M0, CdTS0, y1, y2, x0;
 	IssmDouble Tf_gl, YTS, CdTS, G1, G2, G3, g_alpha, M, l, X_hat, M_hat;
 	IssmDouble alpha, zgl, Toc, Soc, z_base, yts, slopex, slopey;
+	IssmDouble sealevel[MAXVERTICES];
 
 	/*Get variables*/
 	E0    = 3.6e-2;        //Entrainment coefficient
@@ -3607,6 +3635,7 @@ void       Element::PicoComputeBasalMelt(){/*{{{*/
 	Input* baseslopex_input  = this->GetInput(BaseSlopeXEnum);                              _assert_(baseslopex_input);
 	Input* baseslopey_input  = this->GetInput(BaseSlopeYEnum);                              _assert_(baseslopey_input);
 	this->FindParam(&yts, ConstantsYtsEnum);
+	this->GetInputListOnVertices(&sealevel[0],SealevelEnum);
 
 	/*Loop over the number of vertices in this element*/
 	Gauss* gauss=this->NewGauss();
@@ -3633,7 +3662,7 @@ void       Element::PicoComputeBasalMelt(){/*{{{*/
 		if(Toc<lam1*Soc+lam2) Toc=lam1*Soc+lam2;
 
 		/*Compute parameters needed for melt-rate calculation*/
-		Tf_gl = lam1*Soc+lam2+lam3*zgl;                                              //Characteristic freezing point
+		Tf_gl = lam1*Soc+lam2+lam3*(zgl-sealevel[i]);                                              //Characteristic freezing point
 		YTS = YT*(y1+y2*(((Toc-Tf_gl)*E0*sin(alpha))/(lam3*(CdTS0+E0*sin(alpha))))); //Effective heat exchange coefficient
 		CdTS = sqrt(Cd)*YTS;                                                         //Heat exchange coefficient
 		G1 = sqrt(sin(alpha)/(Cd+E0*sin(alpha)));                                    //Geometric factor
@@ -3686,7 +3715,7 @@ void       Element::PositiveDegreeDay(IssmDouble* pdds,IssmDouble* pds,IssmDoubl
 	IssmDouble avgM = 0.0;
 	IssmDouble avgSMB = 0.0;
 	IssmDouble avgP = 0.0;
-	IssmDouble rho_water,rho_ice,desfac,rlaps,rlapslgm;
+	IssmDouble rho_freshwater,rho_ice,desfac,rlaps,rlapslgm;
 	IssmDouble TdiffTime,sealevTime;
 	IssmDouble mavg=1./12.; //factor for monthly average
 
@@ -3697,7 +3726,7 @@ void       Element::PositiveDegreeDay(IssmDouble* pdds,IssmDouble* pds,IssmDoubl
 	this->GetInputValue(&isinitialized,SmbIsInitializedEnum);
 
 	/*Get material parameters :*/
-	rho_water=this->FindParam(MaterialsRhoSeawaterEnum);
+	rho_freshwater=this->FindParam(MaterialsRhoFreshwaterEnum);
 	rho_ice=this->FindParam(MaterialsRhoIceEnum);
 
 	/*Get some pdd parameters*/
@@ -3779,7 +3808,7 @@ void       Element::PositiveDegreeDay(IssmDouble* pdds,IssmDouble* pds,IssmDoubl
 		agd[iv]=PddSurfaceMassBalance(&monthlytemperatures[iv*12], &monthlyprec[iv*12],
 					pdds, pds, &melt[iv], &accu[iv], signorm, yts, h[iv], s[iv],
 					desfac, s0t[iv], s0p[iv],rlaps,rlapslgm,TdiffTime,sealevTime,
-					pddsnowfac,pddicefac,rho_water,rho_ice);
+					pddsnowfac,pddicefac,rho_freshwater,rho_ice);
 		/*Get yearlytemperatures */
 		for(int month=0;month<12;month++) {
 			yearlytemperatures[iv]=yearlytemperatures[iv]+(monthlytemperatures[iv*12+month]+273.15)*mavg; // Has to be in Kelvin
@@ -3929,7 +3958,7 @@ void       Element::PositiveDegreeDaySicopolis(bool isfirnwarming){/*{{{*/
 	IssmDouble* smbcorr=xNew<IssmDouble>(NUM_VERTICES); // surface mass balance correction; will be added after pdd call
 	IssmDouble* p_ampl=xNew<IssmDouble>(NUM_VERTICES_MONTHS_PER_YEAR);	// precip anomaly, [iv*12+month]
 	IssmDouble* t_ampl=xNew<IssmDouble>(NUM_VERTICES_MONTHS_PER_YEAR);	// temperature anomaly, [iv*12+month]
-	IssmDouble rho_water,rho_ice,desfac,rlaps;
+	IssmDouble rho_freshwater,rho_ice,desfac,rlaps;
 	IssmDouble pdd_fac_ice,pdd_fac_snow;
 	IssmDouble inv_twelve=1./12.;								//factor for monthly average
 	IssmDouble time,yts;
@@ -3938,7 +3967,7 @@ void       Element::PositiveDegreeDaySicopolis(bool isfirnwarming){/*{{{*/
 	this->GetVerticesLidList(&vertexlids[0]);
 
 	/*Get material parameters :*/
-	rho_water=this->FindParam(MaterialsRhoSeawaterEnum);
+	rho_freshwater=this->FindParam(MaterialsRhoFreshwaterEnum);
 	rho_ice=this->FindParam(MaterialsRhoIceEnum);
 
 	/*Get parameters for height corrections*/
@@ -3955,7 +3984,7 @@ void       Element::PositiveDegreeDaySicopolis(bool isfirnwarming){/*{{{*/
 
 	/* Set parameters for finrnwarming */
 	IssmDouble MU_0         = 9.7155; //Firn-warming correction, in (d*deg C)/(mm WE)
-	IssmDouble mu           = MU_0*(1000.0*86400.0)*(rho_ice/rho_water);   // (d*deg C)/(mm WE) --> (s*deg C)/(m IE)
+	IssmDouble mu           = MU_0*(1000.0*86400.0)*(rho_ice/rho_freshwater);   // (d*deg C)/(mm WE) --> (s*deg C)/(m IE)
 
 	/*Get inputs*/
 	DatasetInput* dinput =this->GetDatasetInput(SmbMonthlytemperaturesEnum); _assert_(dinput);
@@ -4022,11 +4051,11 @@ void       Element::PositiveDegreeDaySicopolis(bool isfirnwarming){/*{{{*/
 	for (int iv = 0; iv<NUM_VERTICES; iv++){
 		smb[iv]=PddSurfaceMassBalanceSicopolis(&monthlytemperatures[iv*12], &monthlyprec[iv*12],
 					&melt[iv], &accu[iv], &melt_star[iv], &t_ampl[iv*12], &p_ampl[iv*12], yts, s[iv],
-					desfac, s0t[iv], s0p[iv],rlaps,rho_water,rho_ice,pdd_fac_ice,pdd_fac_snow);
+					desfac, s0t[iv], s0p[iv],rlaps,rho_freshwater,rho_ice,pdd_fac_ice,pdd_fac_snow);
 
 		/*PddSurfaceMassBalanceSicopolis returns runoff (meltwater + excess rain) in m ice eq. s-1 as "melt".
-		 * Convert back to m water eq. s-1 with the same density used there to convert precip (rho_water)*/
-		runoff[iv] = max(melt[iv],0.)*rho_ice/rho_water;
+		 * Convert back to m water eq. s-1 with the same density used there to convert precip (rho_freshwater)*/
+		runoff[iv] = max(melt[iv],0.)*rho_ice/rho_freshwater;
 
 		/* make correction */
 		smb[iv] = smb[iv]+smbcorr[iv];
@@ -4164,7 +4193,7 @@ void       Element::PositiveDegreeDayFast(bool isfirnwarming){/*{{{*/
 	IssmDouble* smbcorr=xNew<IssmDouble>(NUM_VERTICES); // surface mass balance correction; will be added after pdd call
 	IssmDouble* p_ampl=xNew<IssmDouble>(NUM_VERTICES);	// precip anomaly
 	IssmDouble* t_ampl=xNew<IssmDouble>(NUM_VERTICES);	// remperature anomaly
-	IssmDouble rho_water,rho_ice,desfac,rlaps;
+	IssmDouble rho_freshwater,rho_ice,desfac,rlaps;
 	IssmDouble pdd_fac_ice,pdd_fac_snow;
 	IssmDouble inv_twelve=1./12.;								//factor for monthly average
 	IssmDouble time,yts;
@@ -4173,7 +4202,7 @@ void       Element::PositiveDegreeDayFast(bool isfirnwarming){/*{{{*/
 	this->GetVerticesLidList(&vertexlids[0]);
 
 	/*Get material parameters :*/
-	rho_water=this->FindParam(MaterialsRhoSeawaterEnum);
+	rho_freshwater=this->FindParam(MaterialsRhoFreshwaterEnum);
 	rho_ice=this->FindParam(MaterialsRhoIceEnum);
 
 	/*Get parameters for height corrections*/
@@ -4190,7 +4219,7 @@ void       Element::PositiveDegreeDayFast(bool isfirnwarming){/*{{{*/
 
 	/* Set parameters for finrnwarming */
 	IssmDouble MU_0         = 9.7155; //Firn-warming correction, in (d*deg C)/(mm WE)
-	IssmDouble mu           = MU_0*(1000.0*86400.0)*(rho_ice/rho_water);   // (d*deg C)/(mm WE) --> (s*deg C)/(m IE)
+	IssmDouble mu           = MU_0*(1000.0*86400.0)*(rho_ice/rho_freshwater);   // (d*deg C)/(mm WE) --> (s*deg C)/(m IE)
 
 	/*Get inputs*/
 	DatasetInput* dinput =this->GetDatasetInput(SmbMonthlytemperaturesEnum); _assert_(dinput);
@@ -4221,7 +4250,7 @@ void       Element::PositiveDegreeDayFast(bool isfirnwarming){/*{{{*/
 	for (int iv = 0; iv<NUM_VERTICES; iv++){
 		smb[iv]=PddSurfaceMassBalanceFast(&monthlytemperatures[iv*12], &monthlyprec[iv*12],
 					&melt[iv], &accu[iv], &melt_star[iv], &t_ampl[iv], &p_ampl[iv], yts, s[iv],
-					desfac, s0t[iv], s0p[iv],rlaps,rho_water,rho_ice,pdd_fac_ice,pdd_fac_snow);
+					desfac, s0t[iv], s0p[iv],rlaps,rho_freshwater,rho_ice,pdd_fac_ice,pdd_fac_snow);
 
 		/* make correction */
 		smb[iv] = smb[iv]+smbcorr[iv];
@@ -4471,7 +4500,7 @@ void       Element::SmbDebrisEvatt(){/*{{{*/
 	IssmDouble* s0t=xNew<IssmDouble>(NUM_VERTICES);
 	IssmDouble* snowheight=xNew<IssmDouble>(NUM_VERTICES);
 	IssmDouble* debriscover=xNew<IssmDouble>(NUM_VERTICES);
-	IssmDouble rho_water,rho_ice,Tf,debris,debris_here;
+	IssmDouble rho_freshwater,rho_ice,Tf,debris,debris_here;
 	IssmDouble qlaps,rlaps,dsgrad,dlgrad,windspeedgrad,humiditygrad;
 	IssmDouble time,yts,lambda;
 	IssmDouble DailyMelt,CleanIceDailyMelt, CumDailyMelt=0,CleanIceMelt,CumDailySummerMelt=0;
@@ -4503,9 +4532,9 @@ void       Element::SmbDebrisEvatt(){/*{{{*/
 	IssmDouble* icethickness   = xNew<IssmDouble>(NUM_VERTICES);
 
 	/*Get material parameters :*/
-	rho_water=this->FindParam(MaterialsRhoSeawaterEnum);
+	rho_freshwater=this->FindParam(MaterialsRhoFreshwaterEnum);
 	rho_ice=this->FindParam(MaterialsRhoIceEnum);
-	IssmDouble sconv=(rho_water/rho_ice); 
+	IssmDouble sconv=(rho_freshwater/rho_ice); 
 	Tf=this->FindParam(MaterialsMeltingpointEnum);
 
 	/*Get parameters for height corrections*/
